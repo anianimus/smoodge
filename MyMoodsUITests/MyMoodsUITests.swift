@@ -97,4 +97,57 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertTrue(element("day-2026-12-18").label.contains("Just a normal day"))
         XCTAssertTrue(element("day-2026-12-21").label.contains("not logged"))
     }
+
+    func testALongNoteStaysEditableAndIsShownWhole() {
+        app.launch()
+        let note = (1...14).map { "Line \($0) of a long note about today" }.joined(separator: "\n")
+        tap("mood-6")
+        typeNote(note)
+        XCTAssertEqual(element("note").value as? String, note)
+        XCTAssertTrue(element("save-day").isHittable, "The keyboard hides Save day")
+        XCTAssertLessThanOrEqual(element("note").frame.maxY, element("save-day").frame.minY, "The note runs under Save day")
+        attach("long-note")
+        tap("save-day")
+        expect("saved-note", says: note)
+        for _ in 0..<5 where !element("edit").isHittable { app.swipeUp() }
+        XCTAssertTrue(element("edit").isHittable, "The card does not scroll to its end")
+    }
+
+    /// Reaches the screens that need taps and attaches a picture of each one to the test result.
+    func testScreenshots() {
+        app.launchArguments = ["--in-memory", "--demo", "--today", "2026-12-21", "-AppleLocale", "en_GB"]
+        app.launch()
+        tap("mood-8")
+        typeNote("Fixed the kitchen light at last. Long call with an old friend.")
+        attach("note")
+        tap("save-day")
+        expect("saved-phrase", says: "Really good day")
+        tap("edit")
+        tap("cancel-edit")
+        expect("saved-phrase", says: "Really good day")
+        attach("saved")
+
+        let row = element("day-2026-12-20").frame.midY
+        let older = element("day-2026-12-03")
+        func point(_ x: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * x, dy: row))
+        }
+        for _ in 0..<12 where !(older.exists && older.isHittable) {
+            point(0.2).press(forDuration: 0.05, thenDragTo: point(0.8))
+        }
+        tap("day-2026-12-03")
+        expect("headline", says: "How was 3 December?")
+        tap("edit")
+        XCTAssertTrue(element("cancel-edit").waitForExistence(timeout: 5))
+        attach("edit-older")
+    }
+
+    private func attach(_ name: String) {
+        // Lets the last transition end.
+        Thread.sleep(forTimeInterval: 1)
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "v1-sim-\(name)"
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
 }

@@ -40,13 +40,18 @@ struct BlackButton: View {
     let action: () -> Void
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
+    /// The design's height, or more once larger text needs it.
+    static func height(isSmall: Bool = false, scale: CGFloat) -> CGFloat {
+        max(isSmall ? 48 : 56, 22 * scale + (isSmall ? 20 : 24))
+    }
+
     var body: some View {
         Button(action: action) {
             Text(title)
                 .type(isSmall ? .smallButton : .button)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 28)
-                .frame(maxWidth: isSmall ? nil : .infinity, minHeight: (isSmall ? 48 : 56) * max(1, scale * 0.8))
+                .frame(maxWidth: isSmall ? nil : .infinity, minHeight: Self.height(isSmall: isSmall, scale: scale))
                 .background(.black, in: Capsule(style: .circular))
                 .contentShape(.capsule)
         }

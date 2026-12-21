@@ -10,7 +10,6 @@ struct Draft: Codable, Equatable {
 /// The state behind the screens: which day is open, what is stored and what is being written.
 @MainActor @Observable
 final class Diary {
-    nonisolated static let noteLimit = 280
     nonisolated static let minimumDaysBack = 60
 
     private(set) var entries: [DayKey: Entry]
@@ -56,7 +55,7 @@ final class Diary {
     }
 
     func select(_ day: DayKey) {
-        guard day <= today else { return }
+        guard day <= today, day != selected else { return }
         selected = day
         dropDraft()
     }
@@ -74,7 +73,7 @@ final class Diary {
     }
 
     func write(_ note: String) {
-        draft?.note = String(note.prefix(Self.noteLimit))
+        draft?.note = note
     }
 
     func changeCharacter() {

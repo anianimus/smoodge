@@ -69,6 +69,8 @@ final class DiaryTests: XCTestCase {
         diary.write("Long day")
         diary.changeCharacter()
         XCTAssertFalse(diary.isWriting)
+        diary.select(diary.selected)
+        XCTAssertEqual(diary.draft?.note, "Long day", "Tapping the open day again must not drop the note")
         diary.pick(.normalDay)
         XCTAssertEqual(diary.draft, Draft(mood: .normalDay, note: "Long day"))
     }
@@ -84,9 +86,20 @@ final class DiaryTests: XCTestCase {
         diary.write("  Rain,\nthen sun \n")
         diary.save()
         XCTAssertEqual(diary.entry?.note, "Rain,\nthen sun")
-        diary.edit()
-        diary.write(String(repeating: "a", count: 300))
-        XCTAssertEqual(diary.draft?.note.count, 280)
+    }
+
+    func testALongNoteIsSavedAndLoadedWhole() throws {
+        let url = try temporaryFolder().appending(path: "Long.store")
+        let note = (1...100).map { "Line \($0): slow morning, long walk, then tea 🫖 with Zoë." }.joined(separator: "\n")
+        XCTAssertGreaterThan(note.count, 4_900)
+        let diary = try makeDiary(DiskEntryStore(url: url))
+        diary.pick(.calmAndSteady)
+        diary.write(note)
+        XCTAssertTrue(diary.save())
+        let reopened = try makeDiary(DiskEntryStore(url: url))
+        XCTAssertEqual(reopened.entry, Entry(mood: .calmAndSteady, note: note))
+        reopened.edit()
+        XCTAssertEqual(reopened.draft?.note, note)
     }
 
     func testMissedDayCanBeFilledInAndFutureDaysCannotBeOpened() throws {

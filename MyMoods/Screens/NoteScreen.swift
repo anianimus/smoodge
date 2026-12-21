@@ -14,13 +14,30 @@ struct NoteScreen: View {
     let onChange: () -> Void
     let onSave: () -> Void
 
+    /// What the editor shows. It stays while the screen fades out after saving.
+    @State private var note: String
     @FocusState private var isTyping: Bool
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     private let words = DayWords()
 
+    init(diary: Diary, mood: Mood, screen: ScreenSize, frames: StageFrames, flight: Flight?, progress: CGFloat,
+         chrome: Double, onChange: @escaping () -> Void, onSave: @escaping () -> Void) {
+        self.diary = diary
+        self.mood = mood
+        self.screen = screen
+        self.frames = frames
+        self.flight = flight
+        self.progress = progress
+        self.chrome = chrome
+        self.onChange = onChange
+        self.onSave = onSave
+        _note = State(initialValue: diary.draft?.note ?? "")
+    }
+
     private var hasKeyboard: Bool { screen.bottom > 150 }
-    private var editorHeight: CGFloat { max(88, 88 * scale) }
-    private var saveHeight: CGFloat { 56 * max(1, scale * 0.8) }
+    /// Grows with the text, but never past what is visible above the keyboard.
+    private var editorHeight: CGFloat { max(88, min(88 * scale, contentHeight - 28)) }
+    private var saveHeight: CGFloat { BlackButton.height(scale: scale) }
     private var saveBottom: CGFloat { hasKeyboard ? 12 : max(42 - screen.bottom, 8) }
     /// Height of the part above "Save day".
     private var contentHeight: CGFloat { max(0, screen.height - screen.bottom - saveHeight - saveBottom) }
@@ -68,6 +85,7 @@ struct NoteScreen: View {
                 }
                 .padding(.leading, 12)
                 .padding(.trailing, 18)
+                .padding(.vertical, 8)
                 .frame(minHeight: 44)
                 .background(.white, in: Capsule(style: .circular))
                 .contentShape(.capsule)
@@ -113,8 +131,17 @@ struct NoteScreen: View {
         .opacity(chrome)
     }
 
+    /// A box whose size does not depend on the note, so a long note scrolls inside it and the cursor stays in view.
     private var editor: some View {
-        TextEditor(text: Binding(get: { diary.draft?.note ?? "" }, set: { diary.write($0) }))
+        RoundedRectangle(cornerRadius: 20, style: .circular)
+            .fill(Color.quiet)
+            .frame(minHeight: editorHeight, maxHeight: .infinity)
+            .overlay { textEditor }
+    }
+
+    private var textEditor: some View {
+        TextEditor(text: $note)
+            .onChange(of: note) { _, text in diary.write(text) }
             .type(.note)
             .lineSpacing(2.75)
             .scrollContentBackground(.hidden)
@@ -127,7 +154,7 @@ struct NoteScreen: View {
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
             .overlay(alignment: .topLeading) {
-                if diary.draft?.note.isEmpty ?? true {
+                if note.isEmpty {
                     Text("Optional")
                         .type(.note)
                         .foregroundStyle(Color.soft)
@@ -137,7 +164,5 @@ struct NoteScreen: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(minHeight: editorHeight, maxHeight: .infinity)
-            .background(Color.quiet, in: .rect(cornerRadius: 20, style: .circular))
     }
 }

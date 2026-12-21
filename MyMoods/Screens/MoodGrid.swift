@@ -57,7 +57,7 @@ struct MoodGrid: View {
             HStack(spacing: 12) {
                 drawing(Self.best, color: .white, side: picture)
                 TitleText(Self.best.phrase, .wideCell)
-                Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.leading, 10)
             .padding(.trailing, 12)

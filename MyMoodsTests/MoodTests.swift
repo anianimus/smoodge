@@ -1,7 +1,5 @@
 import XCTest
-#if canImport(UIKit)
 import UIKit
-#endif
 @testable import MyMoods
 
 final class MoodTests: XCTestCase {
@@ -26,11 +24,9 @@ final class MoodTests: XCTestCase {
         XCTAssertFalse(outlines.contains(""))
     }
 
-    #if canImport(UIKit)
     func testBundledFontIsRegistered() {
         for weight in TypeStyle.Weight.allCases {
             XCTAssertNotNil(UIFont(name: weight.rawValue, size: 17), weight.rawValue)
         }
     }
-    #endif
 }
