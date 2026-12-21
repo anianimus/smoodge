@@ -30,9 +30,17 @@ final class Reminder {
 
     var isOn: Bool { choice.isWanted && permission == .allowed }
 
-    /// Asks iOS the first time. The wish is kept when iOS refuses, so the reminder starts once the user allows it.
-    func turnOn() async {
-        want()
+    /// How many days from today the next reminder comes, or nil when none is planned.
+    var daysUntilNext: Int? {
+        guard isOn, let next = planned.first else { return nil }
+        return currentDay().days(until: next.day)
+    }
+
+    /// Turns the reminder on at this time and returns once it is planned. Asks iOS the first time.
+    /// The wish is kept when iOS refuses, so the reminder starts once the user allows it.
+    func save(hour: Int, minute: Int) async {
+        choice = ReminderChoice(isWanted: true, hour: hour, minute: minute)
+        file?.write(choice)
         permission = await center.permission()
         if permission == .unasked { permission = await center.ask() }
         await refresh().value
@@ -48,14 +56,6 @@ final class Reminder {
     func want() {
         choice.isWanted = true
         file?.write(choice)
-    }
-
-    func setTime(hour: Int, minute: Int) {
-        guard hour != choice.hour || minute != choice.minute else { return }
-        choice.hour = hour
-        choice.minute = minute
-        file?.write(choice)
-        refresh()
     }
 
     /// Reminders that were already shown have done their work once the app is open or the day is saved.

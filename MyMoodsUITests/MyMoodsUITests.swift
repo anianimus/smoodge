@@ -162,7 +162,7 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
     }
 
-    func testTheReminderStaysOnWithItsTimeAfterRelaunch() {
+    func testASavedReminderKeepsItsTimeAfterRelaunch() {
         app.launchArguments += ["--notifications", "unasked", "-AppleLocale", "en_GB"]
         app.launch()
         tap("open-settings")
@@ -171,12 +171,16 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("tab-day").exists)
         tap("reminder-switch")
         expect("reminder-switch", is: "1")
-        expect("reminder-time", is: "21:00")
-        tap("reminder-time")
         chooseNext("reminder-hour")
-        expect("reminder-time", is: "22:00")
+        expect("reminder-hour", is: "22")
         chooseNext("reminder-minute")
+        expect("reminder-minute", is: "05")
+        XCTAssertFalse(element("reminder-time").exists, "Nothing is saved yet")
+        tap("save-reminder")
         expect("reminder-time", is: "22:05")
+        XCTAssertTrue(element("reminder-saved").label.hasPrefix("Saved."))
+        XCTAssertTrue(element("reminder-hour").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element("settings-title").exists, "Saving stays in the settings")
         tap("close-settings")
         XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
         tap("open-settings")
@@ -192,6 +196,27 @@ final class MyMoodsUITests: XCTestCase {
         tap("reminder-switch")
         expect("reminder-switch", is: "0")
         XCTAssertTrue(element("reminder-time").waitForNonExistence(timeout: 5))
+    }
+
+    func testATimeThatIsNotSavedDoesNotCount() {
+        app.launchArguments += ["--notifications", "allowed", "-AppleLocale", "en_GB"]
+        app.launch()
+        tap("open-settings")
+        tap("reminder-switch")
+        chooseNext("reminder-hour")
+        tap("close-settings")
+        tap("open-settings")
+        expect("reminder-switch", is: "0")
+        tap("reminder-switch")
+        tap("save-reminder")
+        expect("reminder-time", is: "21:00")
+
+        tap("change-reminder")
+        chooseNext("reminder-hour")
+        expect("reminder-hour", is: "22")
+        tap("close-settings")
+        tap("open-settings")
+        expect("reminder-time", is: "21:00")
     }
 
     func testRefusedNotificationsShowTheWayToIPhoneSettings() {

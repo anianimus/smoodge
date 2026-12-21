@@ -1,15 +1,21 @@
 import SwiftUI
 import UIKit
 
-/// The daily reminder: its switch and time, or the way to iPhone Settings when iOS refuses notifications.
+/// One card per setting. The daily reminder's card unfolds to choose a time and folds up once that is saved.
 struct SettingsScreen: View {
     let reminder: Reminder
     let screen: ScreenSize
     let onClose: () -> Void
 
-    @State private var isChoosingTime = false
+    /// True while the wheel is open. What it shows only counts once it is saved.
+    @State private var isChoosing = false
+    @State private var hour = 0
+    @State private var minute = 0
+    @State private var isSaving = false
+    @State private var saves = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
+    private let clock = WheelClock()
 
     private var isRefused: Bool { reminder.permission == .refused }
 
@@ -17,28 +23,22 @@ struct SettingsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                Group {
-                    if isRefused {
-                        refused.transition(.opacity)
-                    } else {
-                        options.transition(.opacity)
-                    }
-                }
-                .padding(.top, 28)
+                reminderCard
+                    .padding(.top, 28)
             }
             .padding(.horizontal, 20)
             .padding(.top, screen.contentTop)
             .padding(.bottom, screen.contentBottom + 8)
             .frame(maxWidth: .infinity, minHeight: screen.height, alignment: .topLeading)
+            .animation(motion, value: isChoosing)
             .animation(motion, value: reminder.isOn)
             .animation(motion, value: isRefused)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .accessibilityAction(.escape, onClose)
-        .onChange(of: reminder.isOn) { _, isOn in
-            if !isOn { isChoosingTime = false }
-        }
+        .sensoryFeedback(.success, trigger: saves)
+        .onChange(of: isRefused) { isChoosing = false }
     }
 
     private var motion: Animation? { reduceMotion ? nil : Flight.animation }
@@ -56,22 +56,29 @@ struct SettingsScreen: View {
         }
     }
 
-    private var options: some View {
+    private var reminderCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            reminderRow
-            if reminder.isOn {
-                TimeRow(reminder: reminder, isOpen: isChoosingTime) {
-                    withAnimation(motion) { isChoosingTime.toggle() }
-                }
-                .padding(.top, 20)
-                .transition(.opacity)
-                if isChoosingTime {
-                    TimeWheel(reminder: reminder)
-                        .padding(.top, 12)
+            if isRefused {
+                refused.transition(.opacity)
+            } else {
+                reminderRow.transition(.opacity)
+                if isChoosing {
+                    chooser.transition(.opacity)
+                } else if reminder.isOn {
+                    SavedTime(time: clock.text(hour: reminder.choice.hour, minute: reminder.choice.minute),
+                              reminder: reminder, isNew: saves > 0, onChange: choose)
+                        .padding(.top, 20)
                         .transition(.opacity)
                 }
             }
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.quiet)
+        // Whatever fades out stays inside the card while that folds.
+        .clipShape(.rect(cornerRadius: 28, style: .circular))
     }
 
     private var reminderRow: some View {
@@ -94,9 +101,44 @@ struct SettingsScreen: View {
         }
     }
 
+    private var chooser: some View {
+        VStack(spacing: 14) {
+            TimeWheel(hour: $hour, minute: $minute)
+            BlackButton(title: "Save reminder", action: save)
+                .accessibilityIdentifier("save-reminder")
+        }
+        .padding(.top, 14)
+    }
+
+    /// The switch opens the wheel. The reminder itself is on once its time is saved.
     private var isOn: Binding<Bool> {
-        Binding { reminder.isOn } set: { isOn in
-            if isOn { Task { await reminder.turnOn() } } else { reminder.turnOff() }
+        Binding { isChoosing || reminder.isOn } set: { isOn in
+            if isOn {
+                choose()
+            } else {
+                isChoosing = false
+                reminder.turnOff()
+            }
+        }
+    }
+
+    private func choose() {
+        hour = reminder.choice.hour
+        minute = reminder.choice.minute
+        isChoosing = true
+    }
+
+    private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        Task {
+            await reminder.save(hour: hour, minute: minute)
+            isSaving = false
+            isChoosing = false
+            guard reminder.isOn else { return }
+            saves += 1
+            let time = clock.text(hour: reminder.choice.hour, minute: reminder.choice.minute)
+            AccessibilityNotification.Announcement("Reminder saved for \(time)").post()
         }
     }
 
@@ -117,38 +159,99 @@ struct SettingsScreen: View {
     }
 }
 
-/// "Time" and a pill that opens the wheel.
-private struct TimeRow: View {
+/// The time that is saved, when it comes next and a way to change it.
+private struct SavedTime: View {
+    let time: String
     let reminder: Reminder
-    let isOpen: Bool
-    let action: () -> Void
-    private let clock = WheelClock()
+    /// True right after saving, which draws the check.
+    let isNew: Bool
+    let onChange: () -> Void
 
     var body: some View {
-        let time = clock.text(hour: reminder.choice.hour, minute: reminder.choice.minute)
-        HStack(spacing: 12) {
-            Text("Time")
-                .type(.label)
-                .accessibilityHidden(true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: action) {
-                Text(time)
-                    .type(.pill)
-                    .lineLimit(1)
-                    .foregroundStyle(isOpen ? .white : .black)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(isOpen ? .black : Color.quiet, in: Capsule(style: .circular))
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
+        ViewThatFits(in: .horizontal) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    result
+                    Spacer(minLength: 0)
+                    change
+                }
+                nextLine
             }
-            .buttonStyle(PressableStyle())
-            .fixedSize()
-            .accessibilityLabel("Reminder time")
-            .accessibilityValue(time)
-            .accessibilityHint(isOpen ? "Hides the wheel" : "Shows a wheel to change it")
-            .accessibilityIdentifier("reminder-time")
+            // Narrow screens and large text.
+            VStack(alignment: .leading, spacing: 10) {
+                result.minimumScaleFactor(0.5)
+                nextLine
+                change
+            }
         }
+    }
+
+    /// The reminder moves to tomorrow when its time passes while this is open.
+    private var nextLine: some View {
+        TimelineView(.everyMinute) { _ in
+            Text(next)
+                .type(.when)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("reminder-saved")
+        }
+    }
+
+    private var next: String {
+        switch reminder.daysUntilNext {
+        case 0: "Saved. Next one today."
+        case 1: "Saved. Next one tomorrow."
+        default: "Saved."
+        }
+    }
+
+    private var result: some View {
+        HStack(spacing: 12) {
+            SavedBadge(isNew: isNew)
+            Text(time)
+                .type(.phrase)
+                .lineLimit(1)
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Reminder time")
+        .accessibilityValue(time)
+        .accessibilityIdentifier("reminder-time")
+    }
+
+    private var change: some View {
+        Button(action: onChange) {
+            Text("Change")
+                .type(.pill)
+                .lineLimit(1)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .background(.white, in: Capsule(style: .circular))
+                .contentShape(.capsule)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("Change reminder time")
+        .accessibilityIdentifier("change-reminder")
+    }
+}
+
+/// A white check on black. A new one pops up and draws itself.
+private struct SavedBadge: View {
+    @State private var isDrawn: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(isNew: Bool) {
+        _isDrawn = State(initialValue: !isNew)
+    }
+
+    var body: some View {
+        Check(drawn: isDrawn ? 1 : 0)
+            .foregroundStyle(.white)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(0.15), value: isDrawn)
+            .frame(width: 34, height: 34)
+            .background(.black, in: .circle)
+            .scaleEffect(isDrawn || reduceMotion ? 1 : 0.6)
+            .animation(reduceMotion ? nil : Flight.animation, value: isDrawn)
+            .onAppear { isDrawn = true }
     }
 }
 
