@@ -42,6 +42,7 @@ struct DayKey: Hashable, Comparable, Codable, Sendable {
     }
 
     var year: Int { Self.utc.component(.year, from: noonUTC) }
+    var month: Int { Self.utc.component(.month, from: noonUTC) }
     var dayOfMonth: Int { Self.utc.component(.day, from: noonUTC) }
 
     func adding(days: Int) -> DayKey {

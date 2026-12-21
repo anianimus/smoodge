@@ -1,9 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// Puts the note step and the calendar over the day and moves the character between them.
+/// Puts the calendar, the tab bar, the note step and the settings over the day and moves the character between them.
+///
+/// From back to front: day 0, calendar 1, tab bar 2, note step 3, settings 4. A day that is arriving is at 5 and
+/// stops above the tab bar, so the bar is under the note step as that fades and never moves.
 struct RootView: View {
     @Bindable var diary: Diary
+    let reminder: Reminder
+    let taps: ReminderTaps
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -20,11 +25,16 @@ struct RootView: View {
     @State private var isArriving = false
     @State private var dayBackdrop = 1.0
     @State private var isCalendarOpen = false
+    @State private var isSettingsOpen = false
+    /// Counts opened reminders. Each one starts the day screen afresh, scrolled to its day.
+    @State private var reminded = 0
     @State private var picks = 0
     @State private var saves = 0
 
-    init(diary: Diary) {
+    init(diary: Diary, reminder: Reminder, taps: ReminderTaps) {
         self.diary = diary
+        self.reminder = reminder
+        self.taps = taps
         _noteMood = State(initialValue: diary.isWriting ? diary.draft?.mood : nil)
     }
 
@@ -33,30 +43,45 @@ struct RootView: View {
             Color.white.ignoresSafeArea()
             if !isCalendarOpen || isArriving {
                 GeometryReader { geometry in
-                    DayScreen(diary: diary, screen: ScreenSize(geometry), frames: frames, flyingMood: flyingMood,
+                    let screen = ScreenSize(geometry, hasTabBar: true)
+                    DayScreen(diary: diary, screen: screen, frames: frames, flyingMood: flyingMood,
                               cardFlight: cardFlight, isArriving: isArriving, onPick: pick, onCardAppear: arrive,
-                              onOpenCalendar: openCalendar)
+                              onOpenSettings: openSettings)
+                        .id(reminded)
                         .ignoresSafeArea()
-                        .background(Color.white.opacity(dayBackdrop).ignoresSafeArea())
+                        .background(Color.white.opacity(dayBackdrop).padding(.bottom, screen.bar).ignoresSafeArea())
                 }
                 .ignoresSafeArea(.keyboard)
                 .transition(.opacity)
-                .accessibilityHidden(diary.isWriting)
+                .accessibilityHidden(diary.isWriting || isSettingsOpen)
                 // Another day opened during the flight would replay it.
                 .allowsHitTesting(!diary.isWriting && cardFlight == nil)
-                .zIndex(isArriving || cardFlight != nil ? 2 : 0)
+                .zIndex(isArriving || cardFlight != nil ? 5 : 0)
             }
 
             if isCalendarOpen {
                 GeometryReader { geometry in
-                    CalendarScreen(diary: diary, screen: ScreenSize(geometry),
+                    CalendarScreen(diary: diary, screen: ScreenSize(geometry, hasTabBar: true),
                                    flyingDay: cardFlight == nil ? nil : diary.selected,
-                                   onSelect: open, onClose: closeCalendar)
+                                   onSelect: open)
                         .ignoresSafeArea()
                         .background(Color.white.ignoresSafeArea())
                 }
                 .transition(.opacity)
                 .zIndex(1)
+            }
+
+            if !diary.isEditing {
+                GeometryReader { geometry in
+                    TabBar(isCalendar: isCalendarOpen, height: ScreenSize(geometry, hasTabBar: true).bar,
+                           onDay: closeCalendar, onCalendar: openCalendar)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .ignoresSafeArea()
+                }
+                .ignoresSafeArea(.keyboard)
+                .transition(.opacity)
+                .zIndex(2)
+                .accessibilityHidden(diary.isWriting || isSettingsOpen)
             }
 
             if let noteMood {
@@ -66,19 +91,38 @@ struct RootView: View {
                                onChange: change, onSave: save)
                 }
                 .transition(.asymmetric(insertion: .identity, removal: .opacity))
-                .zIndex(1)
+                .zIndex(3)
                 .accessibilityHidden(!diary.isWriting)
+            }
+
+            if isSettingsOpen {
+                GeometryReader { geometry in
+                    SettingsScreen(reminder: reminder, screen: ScreenSize(geometry), onClose: closeSettings)
+                        .ignoresSafeArea()
+                        .background(Color.white.ignoresSafeArea())
+                }
+                .transition(.opacity)
+                .zIndex(4)
             }
         }
         .foregroundStyle(.black)
         .sensoryFeedback(.impact(weight: .light), trigger: picks)
         .sensoryFeedback(.success, trigger: saves)
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { diary.refreshToday() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active {
+                diary.refreshToday()
+                reminder.clearDeliveredAndRefresh()
+            }
             if phase == .background { diary.keepUnsavedWork() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             diary.refreshToday()
+            reminder.refresh()
+        }
+        .onChange(of: taps.day, initial: true) { _, day in
+            guard let day else { return }
+            taps.day = nil
+            openReminded(day)
         }
         .alert("This day was not saved", isPresented: $diary.saveFailed) {
             Button("OK", role: .cancel) {}
@@ -131,6 +175,7 @@ struct RootView: View {
         dismissKeyboard()
         guard diary.save() else { return }
         saves += 1
+        reminder.clearDeliveredAndRefresh()
         announceScreen()
         guard let flight else {
             noteMood = nil
@@ -142,13 +187,40 @@ struct RootView: View {
     }
 
     private func openCalendar() {
-        guard noteMood == nil else { return }
+        guard !isCalendarOpen, noteMood == nil, cardFlight == nil else { return }
         fade { isCalendarOpen = true }
         announceScreen()
     }
 
     private func closeCalendar() {
+        guard isCalendarOpen, cardFlight == nil else { return }
         fade { isCalendarOpen = false }
+        announceScreen()
+    }
+
+    private func openSettings() {
+        guard noteMood == nil else { return }
+        fade { isSettingsOpen = true }
+        announceScreen()
+    }
+
+    private func closeSettings() {
+        fade { isSettingsOpen = false }
+        announceScreen()
+    }
+
+    /// Shows the day of a tapped reminder, or what is being written.
+    private func openReminded(_ day: DayKey) {
+        isSettingsOpen = false
+        isCalendarOpen = false
+        if diary.draft == nil {
+            noteMood = nil
+            cardFlight = nil
+            isArriving = false
+            dayBackdrop = 1
+            reminded += 1
+        }
+        diary.openReminded(day)
         announceScreen()
     }
 

@@ -12,16 +12,28 @@ struct ScreenSize: Equatable {
     var height: CGFloat
     var top: CGFloat
     var bottom: CGFloat
+    /// The height of the tab bar with the safe area under it, or 0 on screens without one.
+    var bar: CGFloat = 0
 
-    init(_ geometry: GeometryProxy) {
+    init(_ geometry: GeometryProxy, hasTabBar: Bool = false) {
         top = geometry.safeAreaInsets.top
         bottom = geometry.safeAreaInsets.bottom
         width = geometry.size.width
         height = geometry.size.height + top + bottom
+        if hasTabBar { bar = TabBar.height(aboveSafeArea: bottom) }
     }
 
     /// Space above the first content: the safe area, or a little more on phones with a Home button.
     var contentTop: CGFloat { max(top, 30) }
+
+    /// Space under the last content: the tab bar, or the safe area.
+    var contentBottom: CGFloat { bar > 0 ? bar : max(bottom, 12) }
+
+    var withoutTabBar: ScreenSize {
+        var screen = self
+        screen.bar = 0
+        return screen
+    }
 }
 
 struct PressableStyle: ButtonStyle {
@@ -103,6 +115,46 @@ struct Cross: View {
     }
 }
 
+/// The two controls of the settings.
+struct SlidersIcon: View {
+    var body: some View {
+        Path { path in
+            path.move(3, 7)
+            path.line(10.6, 7)
+            path.move(16.4, 7)
+            path.line(19, 7)
+            path.circle(13.5, 7, 2.9)
+            path.move(3, 15)
+            path.line(5.6, 15)
+            path.move(11.4, 15)
+            path.line(19, 15)
+            path.circle(8.5, 15, 2.9)
+        }
+        .stroke(.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A smiling face in the color of the text around it.
+struct FaceIcon: View {
+    var body: some View {
+        Path { path in
+            path.circle(11, 11, 8.3)
+            path.move(8.2, 8.7)
+            path.line(8.2, 9.3)
+            path.move(13.8, 8.7)
+            path.line(13.8, 9.3)
+            path.move(7.6, 13)
+            path.quad(11, 16.2, 14.4, 13)
+        }
+        .stroke(.foreground, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A calendar page in the color of the text around it.
 struct CalendarIcon: View {
     var body: some View {
         Path { path in
@@ -114,7 +166,7 @@ struct CalendarIcon: View {
             path.move(14.4, 2.6)
             path.line(14.4, 5)
         }
-        .stroke(.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        .stroke(.foreground, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
         .frame(width: 22, height: 22)
         .accessibilityHidden(true)
     }

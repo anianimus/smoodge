@@ -2,13 +2,14 @@ import SwiftUI
 
 @main
 struct MyMoodsApp: App {
+    @UIApplicationDelegateAdaptor private var taps: ReminderTaps
     @State private var opened = OpenedDiary()
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if let diary = opened.diary {
-                    RootView(diary: diary)
+                if let diary = opened.diary, let reminder = opened.reminder {
+                    RootView(diary: diary, reminder: reminder, taps: taps)
                 } else {
                     CannotOpenView { opened = OpenedDiary() }
                 }
@@ -18,10 +19,11 @@ struct MyMoodsApp: App {
     }
 }
 
-/// The diary, or nil when the store on this iPhone could not be opened. Nothing is ever wiped or replaced.
+/// The diary and its reminder, or nil when the store on this iPhone could not be opened. Nothing is ever wiped or replaced.
 @MainActor
 struct OpenedDiary {
     let diary: Diary?
+    let reminder: Reminder?
 
     init(options: LaunchOptions = LaunchOptions()) {
         do {
@@ -33,13 +35,26 @@ struct OpenedDiary {
             }
             #endif
             let fixedToday = options.today
-            diary = try Diary(
+            let currentDay = { fixedToday ?? DayKey(.now, in: .current) }
+            let diary = try Diary(
                 store: store,
                 unsaved: options.inMemory ? nil : UnsavedDraft(url: folder.appending(path: "\(options.storeName)-draft.json")),
-                currentDay: { fixedToday ?? DayKey(.now, in: .current) }
+                currentDay: currentDay
+            )
+            self.diary = diary
+            reminder = Reminder(
+                center: options.reminderCenter,
+                file: options.inMemory ? nil : ReminderFile(url: folder.appending(path: "\(options.storeName)-reminder.json")),
+                currentDay: currentDay,
+                currentMinute: {
+                    let now = Calendar.current.dateComponents([.hour, .minute], from: .now)
+                    return (now.hour ?? 0) * 60 + (now.minute ?? 0)
+                },
+                isSaved: { diary.entries[$0] != nil }
             )
         } catch {
             diary = nil
+            reminder = nil
         }
     }
 }
@@ -50,6 +65,8 @@ struct LaunchOptions {
     var demo = false
     var today: DayKey?
     var storeName = "MyMoods"
+    /// Replaces the iPhone's notifications with a fake that has this permission.
+    var notifications: ReminderPermission?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         #if DEBUG
@@ -61,6 +78,14 @@ struct LaunchOptions {
         demo = arguments.contains("--demo")
         today = value(after: "--today").flatMap { DayKey($0) }
         storeName = value(after: "--store") ?? storeName
+        notifications = value(after: "--notifications").flatMap { ReminderPermission(rawValue: $0) }
         #endif
+    }
+
+    @MainActor var reminderCenter: any ReminderCenter {
+        #if DEBUG
+        if let notifications { return FakeReminderCenter(notifications) }
+        #endif
+        return SystemReminderCenter()
     }
 }

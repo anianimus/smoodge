@@ -28,6 +28,8 @@ struct TypeStyle: Sendable {
     static let note = TypeStyle(size: 17, lineHeight: 24, weight: .regular, relativeTo: .body)
     static let sub = TypeStyle(size: 16, lineHeight: 20, weight: .regular, relativeTo: .callout)
     static let when = TypeStyle(size: 16, lineHeight: 20, weight: .medium, relativeTo: .callout)
+    static let tab = TypeStyle(size: 12, lineHeight: 15, weight: .medium, relativeTo: .caption)
+    static let wheel = TypeStyle(size: 24, lineHeight: 28, weight: .bold, tracking: -0.02, relativeTo: .body)
     static let chipDay = TypeStyle(size: 13, lineHeight: 16, weight: .medium, relativeTo: .footnote)
     static let chipNumber = TypeStyle(size: 18, lineHeight: 20, weight: .bold, tracking: -0.02, relativeTo: .body)
 }

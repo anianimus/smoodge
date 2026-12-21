@@ -1,8 +1,8 @@
 # My Moods
 
-A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed. A calendar shows each month in the colors of its days.
+A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed. A calendar shows each month in the colors of its days. If you turn it on in Settings, a daily reminder asks at the time you choose, only on days you have not saved yet.
 
-Everything stays on the iPhone. There is no account, network access, iCloud sync or analytics.
+Everything stays on the iPhone. There is no account, network access, iCloud sync or analytics. Reminders are local notifications that the iPhone plans itself, and they never contain a mood or a note.
 
 ## Run
 
@@ -22,6 +22,7 @@ Debug builds accept these launch arguments:
 | `--today 2026-12-21` | Fixes today's date |
 | `--demo` | Adds invented entries for November and December 2026 |
 | `--store NAME` | Uses a separate store file |
+| `--notifications allowed` | Replaces iOS notifications with a fake that is `allowed`, `refused` or `unasked`. When unasked, turning the reminder on is allowed without an alert |
 
 Use `--demo` with `--in-memory` or `--store`, because it writes its entries to the store that is open.
 
