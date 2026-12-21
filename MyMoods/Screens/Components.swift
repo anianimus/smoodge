@@ -115,6 +115,23 @@ struct Cross: View {
     }
 }
 
+/// A check in the color of the text around it, drawn as far as `drawn` from 0 to 1.
+struct Check: View {
+    var drawn: CGFloat = 1
+
+    var body: some View {
+        Path { path in
+            path.move(5.2, 11.6)
+            path.line(9.4, 15.8)
+            path.line(16.8, 7.2)
+        }
+        .trim(from: 0, to: drawn)
+        .stroke(.foreground, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The two controls of the settings.
 struct SlidersIcon: View {
     var body: some View {

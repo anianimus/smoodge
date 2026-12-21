@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// The reminder's hour and minute as columns to turn, in the user's clock.
+/// An hour and a minute as columns to turn, in the user's clock.
 struct TimeWheel: View {
-    let reminder: Reminder
+    @Binding var hour: Int
+    @Binding var minute: Int
     private let clock = WheelClock()
 
     var body: some View {
-        let hour = reminder.choice.hour, minute = reminder.choice.minute
         HStack(spacing: 0) {
             WheelColumn(name: "Hour", values: clock.hours, selected: clock.row(ofHour: hour)) {
-                reminder.setTime(hour: clock.hour(atRow: $0, current: reminder.choice.hour), minute: reminder.choice.minute)
+                hour = clock.hour(atRow: $0, current: hour)
             }
             .accessibilityIdentifier("reminder-hour")
             Text(":")
@@ -17,12 +17,12 @@ struct TimeWheel: View {
                 .offset(y: -1.5)
                 .accessibilityHidden(true)
             WheelColumn(name: "Minute", values: clock.minutes, selected: minute / WheelClock.minuteStep) {
-                reminder.setTime(hour: reminder.choice.hour, minute: $0 * WheelClock.minuteStep)
+                minute = $0 * WheelClock.minuteStep
             }
             .accessibilityIdentifier("reminder-minute")
             if clock.hasPeriods {
                 WheelColumn(name: "AM or PM", values: clock.periods, selected: hour / 12, wraps: false) {
-                    reminder.setTime(hour: clock.hour(reminder.choice.hour, inPeriod: $0), minute: reminder.choice.minute)
+                    hour = clock.hour(hour, inPeriod: $0)
                 }
                 .accessibilityIdentifier("reminder-period")
             }
@@ -34,13 +34,13 @@ struct TimeWheel: View {
     }
 }
 
-/// The quiet band behind the chosen row.
+/// The white band behind the chosen row.
 private struct WheelBand: View {
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     var body: some View {
         Capsule(style: .circular)
-            .fill(Color.quiet)
+            .fill(.white)
             .frame(height: WheelColumn.row(scale: scale))
     }
 }
