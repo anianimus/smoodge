@@ -8,22 +8,22 @@ struct CalendarScreen: View {
     let flyingDay: DayKey?
     /// Gets the day and where its chip is on the screen.
     let onSelect: (DayKey, CGRect) -> Void
-    let onClose: () -> Void
 
     /// The month on screen, kept up to date by the scroll view.
     @State private var month: Month?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let words = DayWords()
 
-    init(diary: Diary, screen: ScreenSize, flyingDay: DayKey?, onSelect: @escaping (DayKey, CGRect) -> Void,
-         onClose: @escaping () -> Void) {
+    init(diary: Diary, screen: ScreenSize, flyingDay: DayKey?, onSelect: @escaping (DayKey, CGRect) -> Void) {
         self.diary = diary
         self.screen = screen
         self.flyingDay = flyingDay
         self.onSelect = onSelect
-        self.onClose = onClose
         _month = State(initialValue: Month(of: diary.selected))
     }
+
+    /// Phones with a Home button, where six weeks and the month buttons only just fit above the tab bar.
+    private var isShort: Bool { screen.height < 700 }
 
     var body: some View {
         let days = diary.days
@@ -36,8 +36,8 @@ struct CalendarScreen: View {
                            words: words, flyingDay: flyingDay, month: $month, onSelect: onSelect)
                     // Seven columns leave no room for more, so the text stops growing where the day row's does.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.top, 28)
-                Spacer(minLength: 16)
+                    .padding(.top, isShort ? 16 : 28)
+                Spacer(minLength: isShort ? 8 : 16)
                 HStack {
                     turnButton("Previous month", to: index - 1, in: months) { Chevron() }
                         .accessibilityIdentifier("previous-month")
@@ -48,26 +48,19 @@ struct CalendarScreen: View {
                 .padding(.horizontal, 20)
             }
             .padding(.top, screen.contentTop)
-            .padding(.bottom, max(screen.bottom, 12) + 8)
+            .padding(.bottom, screen.contentBottom + 8)
             .frame(minHeight: screen.height, alignment: .top)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .accessibilityAction(.escape, onClose)
     }
 
     private func header(_ title: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            TitleText(title, .big)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("calendar-title")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            RoundButton(label: "Close calendar", action: onClose) { Cross() }
-                .accessibilityIdentifier("close-calendar")
-                // Centered on the title's first line without making it taller.
-                .padding(.vertical, -4)
-        }
-        .padding(.horizontal, 20)
+        TitleText(title, .big)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("calendar-title")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
     }
 
     private func turnButton(_ label: String, to index: Int, in months: [Month],

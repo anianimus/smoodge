@@ -116,8 +116,10 @@ final class MyMoodsUITests: XCTestCase {
     func testOpenADayOfThePreviousMonthInTheCalendar() {
         app.launchArguments.append("--demo")
         app.launch()
-        tap("open-calendar")
+        XCTAssertTrue(element("tab-day").isSelected)
+        tap("tab-calendar")
         expect("calendar-title", says: "December 2026")
+        XCTAssertTrue(element("tab-calendar").isSelected)
         XCTAssertFalse(element("next-month").isEnabled)
         tap("previous-month")
         expect("calendar-title", says: "November 2026")
@@ -126,18 +128,96 @@ final class MyMoodsUITests: XCTestCase {
         expect("saved-note", says: "Do not want to write about it. Just marking it.")
         XCTAssertTrue(element("day-2026-11-20").isSelected)
         XCTAssertFalse(element("calendar-title").exists)
+        XCTAssertTrue(element("tab-day").isSelected)
     }
 
-    func testClosingTheCalendarReturnsToTheOpenDay() {
+    func testTheDayTabReturnsToTheOpenDay() {
         app.launchArguments.append("--demo")
         app.launch()
         tap("day-2026-12-19")
         expect("headline", says: "How was Saturday?")
-        tap("open-calendar")
+        tap("tab-calendar")
         XCTAssertTrue(element("calendar-day-2026-12-21").waitForExistence(timeout: 5))
-        tap("close-calendar")
+        tap("tab-day")
         expect("headline", says: "How was Saturday?")
         expect("saved-phrase", says: "Best day of my life")
+    }
+
+    func testTheTabBarIsAbsentWhileEditingAndOnTheNoteStep() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        tap("mood-5")
+        expect("note-phrase", says: "Just a normal day")
+        XCTAssertTrue(element("tab-day").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element("tab-calendar").exists)
+        tap("save-day")
+        expect("saved-phrase", says: "Just a normal day")
+        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        tap("edit")
+        XCTAssertTrue(element("cancel-edit").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("tab-day").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element("open-settings").exists)
+        tap("cancel-edit")
+        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+    }
+
+    func testTheReminderStaysOnWithItsTimeAfterRelaunch() {
+        app.launchArguments += ["--notifications", "unasked", "-AppleLocale", "en_GB"]
+        app.launch()
+        tap("open-settings")
+        expect("reminder-switch", is: "0")
+        XCTAssertFalse(element("reminder-time").exists)
+        XCTAssertFalse(element("tab-day").exists)
+        tap("reminder-switch")
+        expect("reminder-switch", is: "1")
+        expect("reminder-time", is: "21:00")
+        tap("reminder-time")
+        chooseNext("reminder-hour")
+        expect("reminder-time", is: "22:00")
+        chooseNext("reminder-minute")
+        expect("reminder-time", is: "22:05")
+        tap("close-settings")
+        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        tap("open-settings")
+        expect("reminder-switch", is: "1")
+        expect("reminder-time", is: "22:05")
+
+        app.terminate()
+        app.launchArguments = app.launchArguments.map { $0 == "unasked" ? "allowed" : $0 }
+        app.launch()
+        tap("open-settings")
+        expect("reminder-switch", is: "1")
+        expect("reminder-time", is: "22:05")
+        tap("reminder-switch")
+        expect("reminder-switch", is: "0")
+        XCTAssertTrue(element("reminder-time").waitForNonExistence(timeout: 5))
+    }
+
+    func testRefusedNotificationsShowTheWayToIPhoneSettings() {
+        app.launchArguments += ["--notifications", "refused"]
+        app.launch()
+        tap("open-settings")
+        expect("reminder-refused", says: "Notifications are off for My\u{A0}Moods")
+        XCTAssertTrue(element("open-iphone-settings").isHittable)
+        XCTAssertFalse(element("reminder-switch").exists)
+        XCTAssertFalse(element("reminder-time").exists)
+    }
+
+    private func expect(_ identifier: String, is value: String, file: StaticString = #filePath, line: UInt = #line) {
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
+        let matches = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: target)
+        wait(for: [matches], timeout: 5)
+    }
+
+    /// Taps the row under the chosen one.
+    private func chooseNext(_ column: String) {
+        let target = element(column)
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+        // Lets the wheel finish opening.
+        Thread.sleep(forTimeInterval: 1)
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
     }
 
     /// Reaches the screens that need taps and attaches a picture of each one to the test result.

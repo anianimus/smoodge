@@ -10,7 +10,7 @@ struct DayScreen: View {
     let isArriving: Bool
     let onPick: (Mood) -> Void
     let onCardAppear: () -> Void
-    let onOpenCalendar: () -> Void
+    let onOpenSettings: () -> Void
 
     /// A headline of two lines leaves less room for the characters.
     @State private var headerHeight: CGFloat = 60
@@ -29,7 +29,8 @@ struct DayScreen: View {
     }
 
     private func page(isEditing: Bool) -> some View {
-        ScrollView {
+        let screen = isEditing ? screen.withoutTabBar : screen
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isEditing { backButton }
                 header(isEditing: isEditing)
@@ -59,12 +60,14 @@ struct DayScreen: View {
                 .frame(maxHeight: .infinity, alignment: .top)
             }
             .padding(.top, screen.contentTop)
-            .padding(.bottom, max(screen.bottom, 12) + 8)
+            .padding(.bottom, screen.contentBottom + 8)
             .frame(minHeight: screen.height, alignment: .top)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollClipDisabled()
+        // During a flight the day is in front of the tab bar.
+        .clipShape(AboveTabBar(bar: screen.bar))
     }
 
     private var backButton: some View {
@@ -86,7 +89,7 @@ struct DayScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("headline")
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if !isEditing { calendarButton }
+                if !isEditing { settingsButton }
             }
             HStack(spacing: 12) {
                 Text(words.full(diary.selected, today: diary.today))
@@ -105,9 +108,9 @@ struct DayScreen: View {
         .opacity(isArriving ? 0 : 1)
     }
 
-    private var calendarButton: some View {
-        RoundButton(label: "Open calendar", action: onOpenCalendar) { CalendarIcon() }
-            .accessibilityIdentifier("open-calendar")
+    private var settingsButton: some View {
+        RoundButton(label: "Open settings", action: onOpenSettings) { SlidersIcon() }
+            .accessibilityIdentifier("open-settings")
             // Centered on the headline's first line without making it taller.
             .padding(.vertical, -4)
     }

@@ -60,6 +60,13 @@ final class Diary {
         dropDraft()
     }
 
+    /// Opens the day of a tapped reminder, unless something is being written. That stays open, so nothing typed is lost.
+    func openReminded(_ day: DayKey) {
+        refreshToday()
+        guard draft == nil else { return }
+        select(day)
+    }
+
     func edit() {
         guard let entry else { return }
         draft = Draft(mood: entry.mood, note: entry.note ?? "")

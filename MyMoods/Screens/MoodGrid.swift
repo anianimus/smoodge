@@ -26,8 +26,8 @@ struct MoodGrid: View {
     /// As big as lets four rows fit on the screen.
     private var side: CGFloat {
         let above = screen.contentTop + top
-        let free = screen.height - above - max(screen.bottom, 12) - 8 - 30 - 4 * (labelHeight + 4)
-        return min(max(56, free / 4), 100, column - 8)
+        let free = screen.height - above - screen.contentBottom - 8 - 30 - 4 * (labelHeight + 4)
+        return min(max(54, free / 4), 100, column - 8)
     }
 
     var body: some View {
