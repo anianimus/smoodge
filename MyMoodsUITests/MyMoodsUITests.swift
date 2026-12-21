@@ -30,6 +30,27 @@ final class MyMoodsUITests: XCTestCase {
         wait(for: [matches], timeout: 5)
     }
 
+    /// Taps a character's color on the bar, unless that one is shown, then chooses it.
+    private func choose(_ score: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let picker = element("mood-picker")
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The picker is missing", file: file, line: line)
+        // "Just a normal day, 5 out of 10"
+        let words = (picker.value as? String ?? "").split(separator: " ")
+        guard let shown = words.dropLast(3).last.flatMap({ Int($0) }) else {
+            return XCTFail("The picker shows no character", file: file, line: line)
+        }
+        if score != shown {
+            // The bar has margins of 20, gaps of 4 and one wide color of 68. Its middle is 52 above the picker's end.
+            let narrow = (picker.frame.width - 40 - 68 - 40) / 10
+            let x = 20 + CGFloat(score) * (narrow + 4) + narrow / 2 + (score > shown ? 68 - narrow : 0)
+            picker.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: x, dy: picker.frame.height - 52)).tap()
+            let matches = expectation(for: NSPredicate(format: "value ENDSWITH %@", ", \(score) out of 10"), evaluatedWith: picker)
+            wait(for: [matches], timeout: 5)
+        }
+        tap("choose", file: file, line: line)
+    }
+
     private func typeNote(_ text: String) {
         tap("note")
         element("note").typeText(text)
@@ -38,7 +59,7 @@ final class MyMoodsUITests: XCTestCase {
     func testLogTodayWithNoteAndSeeItAfterRelaunch() {
         app.launch()
         expect("headline", says: "How was today?")
-        tap("mood-8")
+        choose(8)
         expect("note-phrase", says: "Really good day")
         typeNote("Fixed the kitchen light")
         XCTAssertTrue(element("save-day").isHittable, "The keyboard hides Save day")
@@ -61,9 +82,8 @@ final class MyMoodsUITests: XCTestCase {
         expect("headline", says: "How was Thursday?")
         expect("saved-phrase", says: "Lost in my thoughts")
         tap("edit")
-        XCTAssertTrue(element("mood-4").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("mood-4").isSelected)
-        tap("mood-6")
+        expect("mood-picker", is: "Lost in my thoughts, 4 out of 10")
+        choose(6)
         XCTAssertEqual(element("note").value as? String,
                        "Could not focus on anything. Kept replaying the same conversation.")
         tap("save-day")
@@ -79,7 +99,7 @@ final class MyMoodsUITests: XCTestCase {
         tap("day-2026-12-20")
         expect("saved-phrase", says: "Really good day")
         tap("edit")
-        tap("mood-0")
+        choose(0)
         typeNote("Not this. ")
         tap("change-character")
         tap("cancel-edit")
@@ -91,17 +111,29 @@ final class MyMoodsUITests: XCTestCase {
         app.launch()
         tap("day-2026-12-18")
         expect("headline", says: "How was Friday?")
-        tap("mood-5")
+        choose(5)
         tap("save-day")
         expect("saved-phrase", says: "Just a normal day")
         XCTAssertTrue(element("day-2026-12-18").label.contains("Just a normal day"))
         XCTAssertTrue(element("day-2026-12-21").label.contains("not logged"))
     }
 
+    func testSwipeToTheNextCharacter() {
+        app.launch()
+        expect("mood-picker", is: "Just a normal day, 5 out of 10")
+        let start = element("mood-picker").coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.3))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -140, dy: 0)), withVelocity: .slow,
+                    thenHoldForDuration: 0.3)
+        expect("mood-picker", is: "Calm and steady, 6 out of 10")
+        tap("day-2026-12-20")
+        expect("headline", says: "How was yesterday?")
+        expect("mood-picker", is: "Just a normal day, 5 out of 10")
+    }
+
     func testALongNoteStaysEditableAndIsShownWhole() {
         app.launch()
         let note = (1...14).map { "Line \($0) of a long note about today" }.joined(separator: "\n")
-        tap("mood-6")
+        choose(6)
         typeNote(note)
         XCTAssertEqual(element("note").value as? String, note)
         XCTAssertTrue(element("save-day").isHittable, "The keyboard hides Save day")
@@ -147,7 +179,7 @@ final class MyMoodsUITests: XCTestCase {
         app.launchArguments.append("--demo")
         app.launch()
         XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
-        tap("mood-5")
+        choose(5)
         expect("note-phrase", says: "Just a normal day")
         XCTAssertTrue(element("tab-day").waitForNonExistence(timeout: 5))
         XCTAssertFalse(element("tab-calendar").exists)
@@ -248,7 +280,7 @@ final class MyMoodsUITests: XCTestCase {
     func testScreenshots() {
         app.launchArguments = ["--in-memory", "--demo", "--today", "2026-12-21", "-AppleLocale", "en_GB"]
         app.launch()
-        tap("mood-8")
+        choose(8)
         typeNote("Fixed the kitchen light at last. Long call with an old friend.")
         attach("note")
         tap("save-day")

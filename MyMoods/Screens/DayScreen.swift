@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One day: the eleven characters to pick from, or the saved card.
+/// One day: the characters to choose from, or the saved card.
 struct DayScreen: View {
     let diary: Diary
     let screen: ScreenSize
@@ -12,8 +12,6 @@ struct DayScreen: View {
     let onCardAppear: () -> Void
     let onOpenSettings: () -> Void
 
-    /// A headline of two lines leaves less room for the characters.
-    @State private var headerHeight: CGFloat = 60
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     private let words = DayWords()
@@ -51,9 +49,12 @@ struct DayScreen: View {
                         .id(diary.selected)
                         .transition(.opacity)
                     } else {
-                        MoodGrid(current: diary.draft?.mood, screen: screen, top: headerHeight + (isEditing ? 66 : 110),
-                                 frames: frames, flyingMood: flyingMood, onPick: onPick)
+                        MoodPicker(start: diary.draft?.mood ?? .normalDay, frames: frames, flyingMood: flyingMood,
+                                   onPick: onPick)
                             .padding(.top, isEditing ? 16 : 0)
+                            // Without the tab bar the button is where the note step has its own.
+                            .padding(.bottom, isEditing ? 0 : 20)
+                            .id(diary.selected)
                             .transition(.opacity)
                     }
                 }
@@ -103,7 +104,6 @@ struct DayScreen: View {
             if showsToday, typeSize.isAccessibilitySize { todayButton }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
         .padding(.horizontal, 20)
         .opacity(isArriving ? 0 : 1)
     }
