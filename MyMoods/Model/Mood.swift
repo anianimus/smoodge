@@ -42,6 +42,11 @@ enum Mood: Int, CaseIterable, Identifiable, Codable, Sendable {
     var color: Color { Color(hex: hex) }
 
     var spokenLabel: String { "\(phrase), \(rawValue) out of 10" }
+
+    /// The mood closest to a place on the scale, which may lie between two moods or past the ends.
+    static func nearest(to position: CGFloat) -> Mood {
+        allCases[min(max(Int(position.rounded()), 0), allCases.count - 1)]
+    }
 }
 
 extension Color {

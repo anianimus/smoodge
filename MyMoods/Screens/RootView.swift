@@ -18,7 +18,7 @@ struct RootView: View {
     @State private var noteFlight: Flight?
     @State private var noteProgress: CGFloat = 1
     @State private var noteChrome = 1.0
-    /// Hidden in the grid while it is in the air.
+    /// Hidden in the picker while it is in the air.
     @State private var flyingMood: Mood?
     @State private var cardFlight: Flight?
     /// True from saving until the card's surroundings start to fade in.

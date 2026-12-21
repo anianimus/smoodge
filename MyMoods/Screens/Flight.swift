@@ -33,14 +33,11 @@ struct Flight: Equatable {
 @MainActor
 final class StageFrames {
     var characters: [Mood: CGRect] = [:]
-    var wideCell: CGRect?
     var noteBlock = CGRect.zero
     var noteHero = CGRect.zero
 
     func flight(to mood: Mood) -> Flight? {
-        guard let frame = characters[mood] else { return nil }
-        guard mood == .bestDayOfMyLife, let wideCell else { return .character(at: frame, color: mood.color) }
-        return Flight(block: wideCell, topRadius: 24, bottomRadius: 24, hero: frame, color: .white)
+        characters[mood].map { .character(at: $0, color: mood.color) }
     }
 
     var flightFromNote: Flight {

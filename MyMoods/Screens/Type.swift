@@ -19,8 +19,7 @@ struct TypeStyle: Sendable {
 
     static let phrase = TypeStyle(size: 42, lineHeight: 42, weight: .bold, tracking: -0.04, relativeTo: .largeTitle)
     static let big = TypeStyle(size: 34, lineHeight: 36, weight: .bold, tracking: -0.035, relativeTo: .largeTitle)
-    static let wideCell = TypeStyle(size: 20, lineHeight: 22, weight: .bold, tracking: -0.025, relativeTo: .title3)
-    static let cell = TypeStyle(size: 14, lineHeight: 17, weight: .semibold, tracking: -0.005, relativeTo: .subheadline)
+    static let barEnd = TypeStyle(size: 14, lineHeight: 18, weight: .medium, relativeTo: .subheadline)
     static let button = TypeStyle(size: 18, lineHeight: 22, weight: .semibold, relativeTo: .body)
     static let smallButton = TypeStyle(size: 17, lineHeight: 22, weight: .semibold, relativeTo: .body)
     static let pill = TypeStyle(size: 16, lineHeight: 20, weight: .semibold, relativeTo: .callout)
