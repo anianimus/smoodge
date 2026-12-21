@@ -7,6 +7,8 @@ struct Flight: Equatable {
     var bottomRadius: CGFloat
     var hero: CGRect
     var color: Color
+    /// What the block fades from, when that is not its own color.
+    var blockColor: Color?
 
     static let duration = 0.35
     static let animation = Animation.timingCurve(0.3, 0.9, 0.3, 1, duration: duration)
@@ -16,6 +18,14 @@ struct Flight: Equatable {
         let side = min(frame.width, frame.height) * 0.3
         let dot = CGRect(x: frame.midX - side / 2, y: frame.midY - side / 2, width: side, height: side)
         return Flight(block: dot, topRadius: side / 2, bottomRadius: side / 2, hero: frame, color: color)
+    }
+
+    /// Grows out of a day in the calendar, with the picture where the chip shows it.
+    @MainActor static func chip(at frame: CGRect, mood: Mood, isBlack: Bool) -> Flight {
+        let picture = CGRect(x: frame.midX - 17, y: frame.maxY - 40, width: 34, height: 34)
+        return Flight(block: frame, topRadius: frame.width / 2, bottomRadius: frame.width / 2,
+                      hero: isBlack ? picture : FaceView(mood: mood).character(around: picture),
+                      color: mood.color, blockColor: isBlack ? .black : nil)
     }
 }
 
@@ -53,7 +63,7 @@ struct FlyingBlock: View {
                        far: flight?.block.offsetBy(dx: -home.minX, dy: -home.minY),
                        farRadii: (flight?.topRadius ?? 0, flight?.bottomRadius ?? 0),
                        radii: (topRadius, bottomRadius))
-                .fill(color)
+                .fill(progress == 0 ? flight?.blockColor ?? color : color)
         }
         .accessibilityHidden(true)
     }

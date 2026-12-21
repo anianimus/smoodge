@@ -10,7 +10,10 @@ struct DayScreen: View {
     let isArriving: Bool
     let onPick: (Mood) -> Void
     let onCardAppear: () -> Void
+    let onOpenCalendar: () -> Void
 
+    /// A headline of two lines leaves less room for the characters.
+    @State private var headerHeight: CGFloat = 60
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     private let words = DayWords()
@@ -47,7 +50,7 @@ struct DayScreen: View {
                         .id(diary.selected)
                         .transition(.opacity)
                     } else {
-                        MoodGrid(current: diary.draft?.mood, screen: screen, top: isEditing ? 126 : 170,
+                        MoodGrid(current: diary.draft?.mood, screen: screen, top: headerHeight + (isEditing ? 66 : 110),
                                  frames: frames, flyingMood: flyingMood, onPick: onPick)
                             .padding(.top, isEditing ? 16 : 0)
                             .transition(.opacity)
@@ -65,15 +68,11 @@ struct DayScreen: View {
     }
 
     private var backButton: some View {
-        Button {
+        RoundButton(label: "Cancel and go back") {
             fade { diary.cancelEdit() }
-        } label: {
+        } icon: {
             Chevron()
-                .frame(width: 44, height: 44)
-                .background(Color.quiet, in: .circle)
         }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel("Cancel and go back")
         .accessibilityIdentifier("cancel-edit")
         .padding(.leading, 16)
         .padding(.bottom, 6)
@@ -82,20 +81,35 @@ struct DayScreen: View {
     private func header(isEditing: Bool) -> some View {
         let showsToday = !isEditing && diary.selected != diary.today
         return VStack(alignment: .leading, spacing: 4) {
-            TitleText(words.headline(for: diary.selected, today: diary.today), .big)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("headline")
-            Text(words.full(diary.selected, today: diary.today))
-                .type(.sub)
-                .foregroundStyle(Color.soft)
+            HStack(alignment: .top, spacing: 12) {
+                TitleText(words.headline(for: diary.selected, today: diary.today), .big)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("headline")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !isEditing { calendarButton }
+            }
+            HStack(spacing: 12) {
+                Text(words.full(diary.selected, today: diary.today))
+                    .type(.sub)
+                    .foregroundStyle(Color.soft)
+                // The button is taller than the date, so it gives the extra height back.
+                if showsToday, !typeSize.isAccessibilitySize { todayButton.fixedSize().padding(.vertical, -14) }
+            }
+            // Keeps the button clear of a "y" in the headline.
+            .offset(y: typeSize.isAccessibilitySize ? 0 : 3)
             if showsToday, typeSize.isAccessibilitySize { todayButton }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottomTrailing) {
-            if showsToday, !typeSize.isAccessibilitySize { todayButton.offset(y: 15) }
-        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
         .padding(.horizontal, 20)
         .opacity(isArriving ? 0 : 1)
+    }
+
+    private var calendarButton: some View {
+        RoundButton(label: "Open calendar", action: onOpenCalendar) { CalendarIcon() }
+            .accessibilityIdentifier("open-calendar")
+            // Centered on the headline's first line without making it taller.
+            .padding(.vertical, -4)
     }
 
     private var todayButton: some View {
@@ -105,7 +119,7 @@ struct DayScreen: View {
             Text("Today")
                 .type(.pill)
                 .padding(.horizontal, 14)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3)
                 .background(Color.quiet, in: Capsule(style: .circular))
                 .frame(minHeight: 44)
                 .contentShape(.rect)

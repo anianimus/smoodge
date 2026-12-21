@@ -68,19 +68,20 @@ final class DayTests: XCTestCase {
             "2026-12-20": "How was yesterday?",
             "2026-12-19": "How was Saturday?",
             "2026-12-15": "How was Tuesday?",
-            "2026-12-14": "How was 14 December?",
-            "2026-12-03": "How was 3 December?",
-            "2025-12-21": "How was 21 December 2025?",
+            "2026-12-14": "How was 14\u{A0}December?",
+            "2026-12-03": "How was 3\u{A0}December?",
+            "2025-12-21": "How was 21\u{A0}December\u{A0}2025?",
         ]
         for (key, headline) in expected {
             XCTAssertEqual(words.headline(for: day(key), today: today), headline)
         }
         XCTAssertEqual(words.noteQuestion(for: day("2026-12-20"), today: today), "Anything to remember about yesterday?")
+        XCTAssertEqual(words.noteQuestion(for: day("2026-12-03"), today: today), "Anything to remember about 3 December?")
     }
 
     func testDatesFollowTheUsersFormat() {
         let words = DayWords(locale: Locale(identifier: "en_US"))
-        XCTAssertEqual(words.headline(for: day("2026-12-03"), today: day("2026-12-21")), "How was December 3?")
+        XCTAssertEqual(words.headline(for: day("2026-12-03"), today: day("2026-12-21")), "How was December\u{A0}3?")
         XCTAssertEqual(words.full(day("2026-12-21"), today: day("2026-12-21")), "Monday, December 21")
         XCTAssertEqual(words.shortWeekday(day("2026-12-21")), "Mon")
     }

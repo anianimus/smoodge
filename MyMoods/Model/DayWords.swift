@@ -14,8 +14,9 @@ struct DayWords {
         }
     }
 
+    /// No-break spaces keep a date on one line.
     func headline(for day: DayKey, today: DayKey) -> String {
-        "How was \(name(of: day, today: today))?"
+        "How was \(name(of: day, today: today).replacing(" ", with: "\u{A0}"))?"
     }
 
     func noteQuestion(for day: DayKey, today: DayKey) -> String {
@@ -32,6 +33,15 @@ struct DayWords {
 
     func shortWeekday(_ day: DayKey) -> String {
         format(day) { $0.weekday(.abbreviated) }
+    }
+
+    func narrowWeekday(_ day: DayKey) -> String {
+        format(day) { $0.weekday(.narrow) }
+    }
+
+    /// "December 2026"
+    func title(of month: Month) -> String {
+        format(month.first) { $0.month(.wide).year() }
     }
 
     private func dayMonth(_ day: DayKey, today: DayKey) -> String {

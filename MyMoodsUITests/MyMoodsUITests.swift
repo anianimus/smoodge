@@ -113,6 +113,33 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertTrue(element("edit").isHittable, "The card does not scroll to its end")
     }
 
+    func testOpenADayOfThePreviousMonthInTheCalendar() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("open-calendar")
+        expect("calendar-title", says: "December 2026")
+        XCTAssertFalse(element("next-month").isEnabled)
+        tap("previous-month")
+        expect("calendar-title", says: "November 2026")
+        tap("calendar-day-2026-11-20")
+        expect("saved-phrase", says: "Absolute disaster")
+        expect("saved-note", says: "Do not want to write about it. Just marking it.")
+        XCTAssertTrue(element("day-2026-11-20").isSelected)
+        XCTAssertFalse(element("calendar-title").exists)
+    }
+
+    func testClosingTheCalendarReturnsToTheOpenDay() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("day-2026-12-19")
+        expect("headline", says: "How was Saturday?")
+        tap("open-calendar")
+        XCTAssertTrue(element("calendar-day-2026-12-21").waitForExistence(timeout: 5))
+        tap("close-calendar")
+        expect("headline", says: "How was Saturday?")
+        expect("saved-phrase", says: "Best day of my life")
+    }
+
     /// Reaches the screens that need taps and attaches a picture of each one to the test result.
     func testScreenshots() {
         app.launchArguments = ["--in-memory", "--demo", "--today", "2026-12-21", "-AppleLocale", "en_GB"]
