@@ -22,7 +22,7 @@ Debug builds accept these launch arguments:
 | `--today 2026-12-21` | Fixes today's date |
 | `--demo` | Adds invented entries for November and December 2026 |
 | `--store NAME` | Uses a separate store file |
-| `--notifications allowed` | Replaces iOS notifications with a fake that is `allowed`, `refused` or `unasked`. When unasked, turning the reminder on is allowed without an alert |
+| `--notifications allowed` | Replaces iOS notifications with a fake that is `allowed`, `refused` or `unasked`. When unasked, saving the reminder is allowed without an alert |
 
 Use `--demo` with `--in-memory` or `--store`, because it writes its entries to the store that is open.
 
