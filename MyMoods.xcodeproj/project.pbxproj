@@ -49,21 +49,21 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A00000000000000000000040 = {
+		A00000000000000000000040 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000041 = {
+		A00000000000000000000041 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000042 = {
+		A00000000000000000000042 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -99,7 +99,7 @@
 /* Begin PBXNativeTarget section */
 		A00000000000000000000010 /* MyMoods */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A00000000000000000000080;
+			buildConfigurationList = A00000000000000000000080 /* Build configuration list for PBXNativeTarget "MyMoods" */;
 			buildPhases = (
 				A00000000000000000000050 /* Sources */,
 				A00000000000000000000040 /* Frameworks */,
@@ -119,7 +119,7 @@
 		};
 		A00000000000000000000011 /* MyMoodsTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A00000000000000000000081;
+			buildConfigurationList = A00000000000000000000081 /* Build configuration list for PBXNativeTarget "MyMoodsTests" */;
 			buildPhases = (
 				A00000000000000000000051 /* Sources */,
 				A00000000000000000000041 /* Frameworks */,
@@ -140,7 +140,7 @@
 		};
 		A00000000000000000000012 /* MyMoodsUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A00000000000000000000082;
+			buildConfigurationList = A00000000000000000000082 /* Build configuration list for PBXNativeTarget "MyMoodsUITests" */;
 			buildPhases = (
 				A00000000000000000000052 /* Sources */,
 				A00000000000000000000042 /* Frameworks */,
@@ -177,7 +177,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A0000000000000000000008F;
+			buildConfigurationList = A0000000000000000000008F /* Build configuration list for PBXProject "MyMoods" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -199,21 +199,21 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A00000000000000000000058 = {
+		A00000000000000000000058 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000059 = {
+		A00000000000000000000059 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A0000000000000000000005A = {
+		A0000000000000000000005A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -223,21 +223,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A00000000000000000000050 = {
+		A00000000000000000000050 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000051 = {
+		A00000000000000000000051 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000052 = {
+		A00000000000000000000052 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -265,6 +265,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				DEVELOPMENT_TEAM = MSPUZG4K22;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "MyMoods-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "My Moods";
@@ -273,7 +274,10 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.anianimus.mymoods;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -284,6 +288,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				DEVELOPMENT_TEAM = MSPUZG4K22;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "MyMoods-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "My Moods";
@@ -292,7 +297,10 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.anianimus.mymoods;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -405,7 +413,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A00000000000000000000080 = {
+		A00000000000000000000080 /* Build configuration list for PBXNativeTarget "MyMoods" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A00000000000000000000090 /* Debug */,
@@ -414,7 +422,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A00000000000000000000081 = {
+		A00000000000000000000081 /* Build configuration list for PBXNativeTarget "MyMoodsTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A00000000000000000000092 /* Debug */,
@@ -423,7 +431,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A00000000000000000000082 = {
+		A00000000000000000000082 /* Build configuration list for PBXNativeTarget "MyMoodsUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A00000000000000000000094 /* Debug */,
@@ -432,7 +440,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A0000000000000000000008F = {
+		A0000000000000000000008F /* Build configuration list for PBXProject "MyMoods" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A000000000000000000000AE /* Debug */,
