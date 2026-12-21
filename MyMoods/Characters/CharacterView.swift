@@ -35,14 +35,14 @@ struct FaceView: View {
     /// Where the face starts inside its body.
     private var corner: CGPoint {
         switch mood {
-        case .absoluteDisaster, .calmAndSteady, .wonderfulDay, .bestDayOfMyLife: CGPoint(x: 24, y: 28)
+        case .absoluteDisaster, .lostInMyThoughts, .wonderfulDay, .bestDayOfMyLife: CGPoint(x: 24, y: 28)
         case .everythingWentWrong: CGPoint(x: 22, y: 35)
         case .barelyGotThrough: CGPoint(x: 22, y: 28)
         case .heavyDay: CGPoint(x: 24, y: 41)
-        case .lostInMyThoughts: CGPoint(x: 18, y: 36)
         case .normalDay: CGPoint(x: 24, y: 29)
+        case .calmAndSteady: CGPoint(x: 23, y: 37)
         case .productiveDay: CGPoint(x: 24, y: 26)
-        case .reallyGoodDay: CGPoint(x: 24, y: 27)
+        case .reallyGoodDay: CGPoint(x: 24, y: 25)
         }
     }
 }

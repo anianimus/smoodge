@@ -1,7 +1,6 @@
 import SwiftUI
 
-// The eleven characters, drawn on a 100 x 100 canvas. The numbers match the SVG
-// symbols of the design prototype, with its circular arcs written as curves.
+// The eleven characters, drawn on a 100 x 100 canvas.
 extension CharacterArt {
     // 0: shattered burst
     static let mood0 = CharacterArt(
@@ -169,33 +168,30 @@ extension CharacterArt {
         ]
     )
 
-    // 4: quarter circle, thoughts drifting off
+    // 4: thought cloud
     static let mood4 = CharacterArt(
         body: [
             Layer(fill: .body) { p in
-                p.move(11, 27)
-                p.curve(11, 19, 17, 15, 25, 16)
-                p.curve(57, 20, 82, 44, 87, 76)
-                p.curve(88, 84, 84, 90, 76, 90)
-                p.line(24, 90)
-                p.curve(16, 90, 11, 85, 11, 77)
-                p.closeSubpath()
-                p.circle(73, 25, 7.5)
-                p.circle(89, 11, 5)
+                p.circle(28, 45, 18)
+                p.circle(47, 32, 22)
+                p.circle(72, 41, 19.5)
+                p.pill(9, 40, 83, 36)
+                p.circle(27, 86, 6.5)
+                p.circle(13, 95, 4)
             },
         ],
         face: [
             Layer(fill: .black) { p in
-                p.circle(32, 54, 7.5)
-                p.circle(57, 54, 7.5)
+                p.circle(37.5, 46, 7)
+                p.circle(62.5, 46, 7)
             },
             Layer(fill: .white) { p in
-                p.circle(34.8, 51, 2.9)
-                p.circle(59.8, 51, 2.9)
+                p.circle(40.1, 43.2, 2.7)
+                p.circle(65.1, 43.2, 2.7)
             },
             Layer(stroke: .black, width: 4.4) { p in
-                p.move(43, 74)
-                p.line(54, 74)
+                p.move(47, 66)
+                p.line(57, 66)
             },
         ]
     )
@@ -219,23 +215,29 @@ extension CharacterArt {
         ]
     )
 
-    // 6: stacked pills
+    // 6: soft hill
     static let mood6 = CharacterArt(
         body: [
             Layer(fill: .body) { p in
-                p.pill(9, 9, 82, 30)
-                p.pill(9, 35, 82, 30)
-                p.pill(9, 61, 82, 30)
+                p.move(8, 42)
+                p.curve(8, 28, 21, 21, 35, 27)
+                p.curve(48, 33, 54, 42, 66, 39)
+                p.curve(78, 36, 92, 36, 92, 52)
+                p.line(92, 72)
+                p.curve(92, 84, 85, 90, 74, 90)
+                p.line(26, 90)
+                p.curve(15, 90, 8, 84, 8, 72)
+                p.closeSubpath()
             },
         ],
         face: [
             Layer(stroke: .black, width: 4.4) { p in
-                p.move(28, 45)
-                p.quad(35, 52.5, 42, 45)
-                p.move(58, 45)
-                p.quad(65, 52.5, 72, 45)
-                p.move(41, 62)
-                p.quad(50, 69, 59, 62)
+                p.move(41, 54)
+                p.quad(33, 62.5, 27, 56.4)
+                p.move(57, 54)
+                p.quad(65, 62.5, 71, 56.4)
+                p.move(39, 71)
+                p.quad(49, 77.5, 59, 71)
             },
         ]
     )
@@ -265,37 +267,28 @@ extension CharacterArt {
         ]
     )
 
-    // 8: clover
+    // 8: heart
     static let mood8 = CharacterArt(
         body: [
-            Layer(fill: .body) { p in
-                p.circle(30, 30, 22.5)
-                p.circle(70, 30, 22.5)
-                p.circle(30, 70, 22.5)
-                p.circle(70, 70, 22.5)
-                p.move(30, 24)
-                p.line(70, 24)
-                p.line(70, 30)
-                p.line(76, 30)
-                p.line(76, 70)
-                p.line(70, 70)
-                p.line(70, 76)
-                p.line(30, 76)
-                p.line(30, 70)
-                p.line(24, 70)
-                p.line(24, 30)
-                p.line(30, 30)
+            Layer(fill: .body, stroke: .body, width: 8) { p in
+                p.move(50, 86)
+                p.curve(30, 72, 12, 56, 12, 37)
+                p.curve(12, 24, 21, 16, 32, 16)
+                p.curve(41, 16, 47, 21, 50, 28)
+                p.curve(53, 21, 59, 16, 68, 16)
+                p.curve(79, 16, 88, 24, 88, 37)
+                p.curve(88, 56, 70, 72, 50, 86)
                 p.closeSubpath()
             },
         ],
         face: [
             Layer(fill: .black) { p in
-                p.circle(35, 42, 5.6)
-                p.circle(65, 42, 5.6)
+                p.circle(36, 40, 5.6)
+                p.circle(64, 40, 5.6)
             },
             Layer(stroke: .black, width: 4.8) { p in
-                p.move(31, 56)
-                p.quad(50, 80, 69, 56)
+                p.move(33, 53)
+                p.quad(50, 75, 67, 53)
             },
         ]
     )
