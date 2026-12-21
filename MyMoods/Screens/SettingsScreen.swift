@@ -66,7 +66,7 @@ struct SettingsScreen: View {
                     chooser.transition(.opacity)
                 } else if reminder.isOn {
                     SavedTime(time: clock.text(hour: reminder.choice.hour, minute: reminder.choice.minute),
-                              reminder: reminder, isNew: saves > 0, onChange: choose)
+                              isNew: saves > 0, onChange: choose)
                         .padding(.top, 20)
                         .transition(.opacity)
                 }
@@ -159,48 +159,25 @@ struct SettingsScreen: View {
     }
 }
 
-/// The time that is saved, when it comes next and a way to change it.
+/// The time that is saved and a way to change it.
 private struct SavedTime: View {
     let time: String
-    let reminder: Reminder
     /// True right after saving, which draws the check.
     let isNew: Bool
     let onChange: () -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    result
-                    Spacer(minLength: 0)
-                    change
-                }
-                nextLine
+            HStack(spacing: 12) {
+                result
+                Spacer(minLength: 0)
+                change
             }
             // Narrow screens and large text.
             VStack(alignment: .leading, spacing: 10) {
                 result.minimumScaleFactor(0.5)
-                nextLine
                 change
             }
-        }
-    }
-
-    /// The reminder moves to tomorrow when its time passes while this is open.
-    private var nextLine: some View {
-        TimelineView(.everyMinute) { _ in
-            Text(next)
-                .type(.when)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("reminder-saved")
-        }
-    }
-
-    private var next: String {
-        switch reminder.daysUntilNext {
-        case 0: "Saved. Next one today."
-        case 1: "Saved. Next one tomorrow."
-        default: "Saved."
         }
     }
 

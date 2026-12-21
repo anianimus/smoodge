@@ -30,12 +30,6 @@ final class Reminder {
 
     var isOn: Bool { choice.isWanted && permission == .allowed }
 
-    /// How many days from today the next reminder comes, or nil when none is planned.
-    var daysUntilNext: Int? {
-        guard isOn, let next = planned.first else { return nil }
-        return currentDay().days(until: next.day)
-    }
-
     /// Turns the reminder on at this time and returns once it is planned. Asks iOS the first time.
     /// The wish is kept when iOS refuses, so the reminder starts once the user allows it.
     func save(hour: Int, minute: Int) async {

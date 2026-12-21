@@ -71,22 +71,6 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(center.pending.first, DayReminder(day: today, hour: 22, minute: 30))
     }
 
-    func testTheNextReminderIsTodayUntilItsTimeOrUntilTheDayIsSaved() async throws {
-        let diary = try makeDiary()
-        let reminder = makeReminder(FakeReminderCenter(.allowed), diary)
-        XCTAssertNil(reminder.daysUntilNext, "It is off")
-        await reminder.save(hour: 21, minute: 0)
-        XCTAssertEqual(reminder.daysUntilNext, 0)
-        minute = 21 * 60
-        XCTAssertEqual(reminder.daysUntilNext, 1)
-        minute = 12 * 60
-        diary.pick(.calmAndSteady)
-        XCTAssertTrue(diary.save())
-        XCTAssertEqual(reminder.daysUntilNext, 1)
-        reminder.turnOff()
-        XCTAssertNil(reminder.daysUntilNext)
-    }
-
     func testSavingADayCancelsItsReminder() async throws {
         let center = FakeReminderCenter(.allowed)
         let diary = try makeDiary()

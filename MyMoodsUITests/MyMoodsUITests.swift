@@ -178,7 +178,6 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("reminder-time").exists, "Nothing is saved yet")
         tap("save-reminder")
         expect("reminder-time", is: "22:05")
-        XCTAssertTrue(element("reminder-saved").label.hasPrefix("Saved."))
         XCTAssertTrue(element("reminder-hour").waitForNonExistence(timeout: 5))
         XCTAssertTrue(element("settings-title").exists, "Saving stays in the settings")
         tap("close-settings")
