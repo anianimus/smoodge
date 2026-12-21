@@ -1,0 +1,30 @@
+# My Moods
+
+A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed.
+
+Everything stays on the iPhone. There is no account, network access, iCloud sync or analytics.
+
+## Run
+
+Open `MyMoods.xcodeproj` in Xcode 16 or later, pick the `MyMoods` scheme and an iPhone simulator (iOS 17 or later), then press Run. To run on your own iPhone, choose your team under Signing & Capabilities first.
+
+## Test
+
+Press Command-U in Xcode, or run this with a simulator you have:
+
+    xcodebuild test -project MyMoods.xcodeproj -scheme MyMoods -destination 'platform=iOS Simulator,name=iPhone 17'
+
+Debug builds accept these launch arguments:
+
+| Argument | Effect |
+| --- | --- |
+| `--in-memory` | Saves nothing to disk |
+| `--today 2026-12-21` | Fixes today's date |
+| `--demo` | Adds invented entries for November and December 2026 |
+| `--store NAME` | Uses a separate store file |
+
+Use `--demo` with `--in-memory` or `--store`, because it writes its entries to the store that is open.
+
+## Font
+
+Familjen Grotesk, under the SIL Open Font License in `MyMoods/Fonts/OFL.txt`.

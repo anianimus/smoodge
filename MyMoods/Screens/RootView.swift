@@ -1,0 +1,143 @@
+import SwiftUI
+import UIKit
+
+/// Puts the note step over the day and moves the character between them.
+struct RootView: View {
+    @Bindable var diary: Diary
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var frames = StageFrames()
+    /// The character on the note step. It outlives the step while the screen moves away.
+    @State private var noteMood: Mood?
+    @State private var noteFlight: Flight?
+    @State private var noteProgress: CGFloat = 1
+    @State private var noteChrome = 1.0
+    /// Hidden in the grid while it is in the air.
+    @State private var flyingMood: Mood?
+    @State private var cardFlight: Flight?
+    /// True from saving until the card's surroundings start to fade in.
+    @State private var isArriving = false
+    @State private var dayBackdrop = 1.0
+    @State private var picks = 0
+    @State private var saves = 0
+
+    init(diary: Diary) {
+        self.diary = diary
+        _noteMood = State(initialValue: diary.isWriting ? diary.draft?.mood : nil)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.white.ignoresSafeArea()
+            GeometryReader { geometry in
+                DayScreen(diary: diary, screen: ScreenSize(geometry), frames: frames, flyingMood: flyingMood,
+                          cardFlight: cardFlight, isArriving: isArriving, onPick: pick, onCardAppear: arrive)
+                    .ignoresSafeArea()
+                    .background(Color.white.opacity(dayBackdrop).ignoresSafeArea())
+            }
+            .ignoresSafeArea(.keyboard)
+            .accessibilityHidden(diary.isWriting)
+            .allowsHitTesting(!diary.isWriting)
+            .zIndex(isArriving || cardFlight != nil ? 2 : 0)
+
+            if let noteMood {
+                GeometryReader { geometry in
+                    NoteScreen(diary: diary, mood: noteMood, screen: ScreenSize(geometry), frames: frames,
+                               flight: noteFlight, progress: noteProgress, chrome: noteChrome,
+                               onChange: change, onSave: save)
+                }
+                .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                .zIndex(1)
+                .accessibilityHidden(!diary.isWriting)
+            }
+        }
+        .foregroundStyle(.black)
+        .sensoryFeedback(.impact(weight: .light), trigger: picks)
+        .sensoryFeedback(.success, trigger: saves)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { diary.refreshToday() }
+            if phase == .background { diary.keepUnsavedWork() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            diary.refreshToday()
+        }
+        .alert("This day was not saved", isPresented: $diary.saveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Your iPhone could not store it. What you wrote is still here. Check that there is free storage, then try again.")
+        }
+    }
+
+    private func pick(_ mood: Mood) {
+        guard !diary.isWriting, noteMood == nil else { return }
+        let flight = reduceMotion ? nil : frames.flight(to: mood)
+        picks += 1
+        cardFlight = nil
+        diary.pick(mood)
+        noteFlight = flight
+        noteProgress = flight == nil ? 1 : 0
+        noteChrome = flight == nil ? 1 : 0
+        flyingMood = flight == nil ? nil : mood
+        noteMood = mood
+        announceScreen()
+        guard flight != nil else { return }
+        // The note step has to be on screen at the far end first, so the move starts one step later.
+        Task {
+            withAnimation(.easeOut(duration: 0.2).delay(0.15)) { noteChrome = 1 }
+            withAnimation(Flight.animation) { noteProgress = 1 } completion: { flyingMood = nil }
+        }
+    }
+
+    private func change() {
+        guard diary.isWriting, let mood = noteMood else { return }
+        dismissKeyboard()
+        diary.changeCharacter()
+        announceScreen()
+        guard !reduceMotion, let flight = frames.flight(to: mood) else {
+            noteMood = nil
+            return
+        }
+        noteFlight = flight
+        flyingMood = mood
+        withAnimation(.linear(duration: 0.1)) { noteChrome = 0 }
+        withAnimation(Flight.animation) { noteProgress = 0 } completion: {
+            flyingMood = nil
+            noteMood = nil
+        }
+    }
+
+    private func save() {
+        guard diary.isWriting else { return }
+        let flight = reduceMotion ? nil : frames.flightFromNote
+        dismissKeyboard()
+        guard diary.save() else { return }
+        saves += 1
+        announceScreen()
+        guard let flight else {
+            noteMood = nil
+            return
+        }
+        cardFlight = flight
+        isArriving = true
+        dayBackdrop = 0
+    }
+
+    /// Runs once the saved card is on screen, right where the note step's color block was.
+    private func arrive() {
+        guard isArriving else { return }
+        withAnimation(.easeOut(duration: 0.26)) {
+            dayBackdrop = 1
+            noteMood = nil
+        }
+        withAnimation(.easeOut(duration: 0.2).delay(0.15)) { isArriving = false } completion: { cardFlight = nil }
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private func announceScreen() {
+        AccessibilityNotification.ScreenChanged().post()
+    }
+}

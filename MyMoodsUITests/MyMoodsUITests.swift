@@ -1,0 +1,153 @@
+import XCTest
+
+@MainActor
+final class MyMoodsUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        // A new store on disk for every test, so a relaunch reads real saved data.
+        app.launchArguments = ["--today", "2026-12-21", "--store", "UITest-\(UUID().uuidString)"]
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
+        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: target)
+        wait(for: [hittable], timeout: 5)
+        target.tap()
+    }
+
+    private func expect(_ identifier: String, says text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
+        let matches = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: target)
+        wait(for: [matches], timeout: 5)
+    }
+
+    private func typeNote(_ text: String) {
+        tap("note")
+        element("note").typeText(text)
+    }
+
+    func testLogTodayWithNoteAndSeeItAfterRelaunch() {
+        app.launch()
+        expect("headline", says: "How was today?")
+        tap("mood-8")
+        expect("note-phrase", says: "Really good day")
+        typeNote("Fixed the kitchen light")
+        XCTAssertTrue(element("save-day").isHittable, "The keyboard hides Save day")
+        XCTAssertTrue(element("note").isHittable, "The keyboard hides the note")
+        tap("save-day")
+        expect("saved-phrase", says: "Really good day")
+        expect("saved-note", says: "Fixed the kitchen light")
+
+        app.terminate()
+        app.launch()
+        expect("saved-phrase", says: "Really good day")
+        expect("saved-note", says: "Fixed the kitchen light")
+        XCTAssertTrue(element("day-2026-12-21").label.contains("Really good day"))
+    }
+
+    func testEditAnOlderDay() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("day-2026-12-17")
+        expect("headline", says: "How was Thursday?")
+        expect("saved-phrase", says: "Lost in my thoughts")
+        tap("edit")
+        XCTAssertTrue(element("mood-4").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("mood-4").isSelected)
+        tap("mood-6")
+        XCTAssertEqual(element("note").value as? String,
+                       "Could not focus on anything. Kept replaying the same conversation.")
+        tap("save-day")
+        expect("saved-phrase", says: "Calm and steady")
+        expect("saved-note", says: "Could not focus on anything. Kept replaying the same conversation.")
+        tap("go-to-today")
+        expect("headline", says: "How was today?")
+    }
+
+    func testBackingOutOfAnEditChangesNothing() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("day-2026-12-20")
+        expect("saved-phrase", says: "Really good day")
+        tap("edit")
+        tap("mood-0")
+        typeNote("Not this. ")
+        tap("change-character")
+        tap("cancel-edit")
+        expect("saved-phrase", says: "Really good day")
+        expect("saved-note", says: "Slow breakfast, long walk by the river, soup for dinner. Went to bed early for once.")
+    }
+
+    func testFillInAMissedDay() {
+        app.launch()
+        tap("day-2026-12-18")
+        expect("headline", says: "How was Friday?")
+        tap("mood-5")
+        tap("save-day")
+        expect("saved-phrase", says: "Just a normal day")
+        XCTAssertTrue(element("day-2026-12-18").label.contains("Just a normal day"))
+        XCTAssertTrue(element("day-2026-12-21").label.contains("not logged"))
+    }
+
+    func testALongNoteStaysEditableAndIsShownWhole() {
+        app.launch()
+        let note = (1...14).map { "Line \($0) of a long note about today" }.joined(separator: "\n")
+        tap("mood-6")
+        typeNote(note)
+        XCTAssertEqual(element("note").value as? String, note)
+        XCTAssertTrue(element("save-day").isHittable, "The keyboard hides Save day")
+        XCTAssertLessThanOrEqual(element("note").frame.maxY, element("save-day").frame.minY, "The note runs under Save day")
+        attach("long-note")
+        tap("save-day")
+        expect("saved-note", says: note)
+        for _ in 0..<5 where !element("edit").isHittable { app.swipeUp() }
+        XCTAssertTrue(element("edit").isHittable, "The card does not scroll to its end")
+    }
+
+    /// Reaches the screens that need taps and attaches a picture of each one to the test result.
+    func testScreenshots() {
+        app.launchArguments = ["--in-memory", "--demo", "--today", "2026-12-21", "-AppleLocale", "en_GB"]
+        app.launch()
+        tap("mood-8")
+        typeNote("Fixed the kitchen light at last. Long call with an old friend.")
+        attach("note")
+        tap("save-day")
+        expect("saved-phrase", says: "Really good day")
+        tap("edit")
+        tap("cancel-edit")
+        expect("saved-phrase", says: "Really good day")
+        attach("saved")
+
+        let row = element("day-2026-12-20").frame.midY
+        let older = element("day-2026-12-03")
+        func point(_ x: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * x, dy: row))
+        }
+        for _ in 0..<12 where !(older.exists && older.isHittable) {
+            point(0.2).press(forDuration: 0.05, thenDragTo: point(0.8))
+        }
+        tap("day-2026-12-03")
+        expect("headline", says: "How was 3 December?")
+        tap("edit")
+        XCTAssertTrue(element("cancel-edit").waitForExistence(timeout: 5))
+        attach("edit-older")
+    }
+
+    private func attach(_ name: String) {
+        // Lets the last transition end.
+        Thread.sleep(forTimeInterval: 1)
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "v1-sim-\(name)"
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+}
