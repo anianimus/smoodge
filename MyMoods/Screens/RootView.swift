@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Puts the note step over the day and moves the character between them.
+/// Puts the note step and the calendar over the day and moves the character between them.
 struct RootView: View {
     @Bindable var diary: Diary
     @Environment(\.scenePhase) private var scenePhase
@@ -19,6 +19,7 @@ struct RootView: View {
     /// True from saving until the card's surroundings start to fade in.
     @State private var isArriving = false
     @State private var dayBackdrop = 1.0
+    @State private var isCalendarOpen = false
     @State private var picks = 0
     @State private var saves = 0
 
@@ -30,16 +31,33 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Color.white.ignoresSafeArea()
-            GeometryReader { geometry in
-                DayScreen(diary: diary, screen: ScreenSize(geometry), frames: frames, flyingMood: flyingMood,
-                          cardFlight: cardFlight, isArriving: isArriving, onPick: pick, onCardAppear: arrive)
-                    .ignoresSafeArea()
-                    .background(Color.white.opacity(dayBackdrop).ignoresSafeArea())
+            if !isCalendarOpen || isArriving {
+                GeometryReader { geometry in
+                    DayScreen(diary: diary, screen: ScreenSize(geometry), frames: frames, flyingMood: flyingMood,
+                              cardFlight: cardFlight, isArriving: isArriving, onPick: pick, onCardAppear: arrive,
+                              onOpenCalendar: openCalendar)
+                        .ignoresSafeArea()
+                        .background(Color.white.opacity(dayBackdrop).ignoresSafeArea())
+                }
+                .ignoresSafeArea(.keyboard)
+                .transition(.opacity)
+                .accessibilityHidden(diary.isWriting)
+                // Another day opened during the flight would replay it.
+                .allowsHitTesting(!diary.isWriting && cardFlight == nil)
+                .zIndex(isArriving || cardFlight != nil ? 2 : 0)
             }
-            .ignoresSafeArea(.keyboard)
-            .accessibilityHidden(diary.isWriting)
-            .allowsHitTesting(!diary.isWriting)
-            .zIndex(isArriving || cardFlight != nil ? 2 : 0)
+
+            if isCalendarOpen {
+                GeometryReader { geometry in
+                    CalendarScreen(diary: diary, screen: ScreenSize(geometry),
+                                   flyingDay: cardFlight == nil ? nil : diary.selected,
+                                   onSelect: open, onClose: closeCalendar)
+                        .ignoresSafeArea()
+                        .background(Color.white.ignoresSafeArea())
+                }
+                .transition(.opacity)
+                .zIndex(1)
+            }
 
             if let noteMood {
                 GeometryReader { geometry in
@@ -123,18 +141,52 @@ struct RootView: View {
         dayBackdrop = 0
     }
 
-    /// Runs once the saved card is on screen, right where the note step's color block was.
+    private func openCalendar() {
+        guard noteMood == nil else { return }
+        fade { isCalendarOpen = true }
+        announceScreen()
+    }
+
+    private func closeCalendar() {
+        fade { isCalendarOpen = false }
+        announceScreen()
+    }
+
+    /// Shows a day of the calendar. A logged one grows out of its chip.
+    private func open(_ day: DayKey, from chip: CGRect) {
+        guard !isArriving else { return }
+        guard !reduceMotion, let mood = diary.entries[day]?.mood else {
+            fade {
+                diary.select(day)
+                isCalendarOpen = false
+            }
+            announceScreen()
+            return
+        }
+        diary.select(day)
+        cardFlight = .chip(at: chip, mood: mood, isBlack: day == diary.today)
+        isArriving = true
+        dayBackdrop = 0
+        announceScreen()
+    }
+
+    /// Runs once the card is on screen, right where the note step's color block or the calendar's chip was.
     private func arrive() {
         guard isArriving else { return }
         withAnimation(.easeOut(duration: 0.26)) {
             dayBackdrop = 1
             noteMood = nil
+            isCalendarOpen = false
         }
         withAnimation(.easeOut(duration: 0.2).delay(0.15)) { isArriving = false } completion: { cardFlight = nil }
     }
 
     private func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private func fade(_ change: () -> Void) {
+        if reduceMotion { change() } else { withAnimation(.easeOut(duration: 0.16), change) }
     }
 
     private func announceScreen() {

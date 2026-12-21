@@ -1,6 +1,6 @@
 # My Moods
 
-A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed.
+A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed. A calendar shows each month in the colors of its days.
 
 Everything stays on the iPhone. There is no account, network access, iCloud sync or analytics.
 

@@ -59,6 +59,23 @@ struct BlackButton: View {
     }
 }
 
+/// A quiet circle with an icon.
+struct RoundButton<Icon: View>: View {
+    let label: String
+    let action: () -> Void
+    @ViewBuilder let icon: Icon
+
+    var body: some View {
+        Button(action: action) {
+            icon
+                .frame(width: 44, height: 44)
+                .background(Color.quiet, in: .circle)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(label)
+    }
+}
+
 struct Chevron: View {
     var body: some View {
         Path { path in
@@ -67,6 +84,37 @@ struct Chevron: View {
             path.line(13.5, 17)
         }
         .stroke(.black, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+struct Cross: View {
+    var body: some View {
+        Path { path in
+            path.move(6, 6)
+            path.line(16, 16)
+            path.move(16, 6)
+            path.line(6, 16)
+        }
+        .stroke(.black, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+struct CalendarIcon: View {
+    var body: some View {
+        Path { path in
+            path.addRoundedRect(in: CGRect(x: 3.5, y: 5, width: 15, height: 13.8), cornerSize: CGSize(width: 4, height: 4))
+            path.move(3.5, 10.2)
+            path.line(18.5, 10.2)
+            path.move(7.6, 2.6)
+            path.line(7.6, 5)
+            path.move(14.4, 2.6)
+            path.line(14.4, 5)
+        }
+        .stroke(.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
         .frame(width: 22, height: 22)
         .accessibilityHidden(true)
     }

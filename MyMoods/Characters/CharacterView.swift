@@ -25,6 +25,13 @@ struct FaceView: View {
             .accessibilityHidden(true)
     }
 
+    /// Where the whole character is when its face fills `frame`.
+    func character(around frame: CGRect) -> CGRect {
+        let scale = frame.width / 52
+        return CGRect(x: frame.minX - corner.x * scale, y: frame.minY - corner.y * scale,
+                      width: 100 * scale, height: 100 * scale)
+    }
+
     /// Where the face starts inside its body.
     private var corner: CGPoint {
         switch mood {

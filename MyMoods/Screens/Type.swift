@@ -39,7 +39,7 @@ extension View {
 }
 
 /// A short title with the design's tight line height and evenly balanced lines, which `Text` cannot do.
-/// A word wider than the screen shrinks instead of breaking.
+/// A word wider than the screen shrinks instead of breaking. Words joined by a no-break space count as one.
 struct TitleText: View {
     let text: String
     let style: TypeStyle
@@ -64,7 +64,7 @@ struct TitleText: View {
                     .minimumScaleFactor(0.3)
             }
         }
-        .accessibilityRepresentation { Text(text) }
+        .accessibilityRepresentation { Text(text.replacing("\u{A0}", with: " ")) }
     }
 }
 
