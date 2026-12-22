@@ -1,4 +1,4 @@
-# My Moods
+# Smoodge
 
 A small iPhone app for one question a day: how was it? Pick one of eleven characters, from "Absolute disaster" to "Best day of my life", and add a note if you like. You can open any earlier day to read it, change it or fill in one you missed. A calendar shows each month in the colors of its days. If you turn it on in Settings, a daily reminder asks at the time you choose, only on days you have not saved yet.
 
@@ -7,6 +7,8 @@ Everything stays on the iPhone. There is no account, network access, iCloud sync
 ## Run
 
 Open `MyMoods.xcodeproj` in Xcode 16 or later, pick the `MyMoods` scheme and an iPhone simulator (iOS 17 or later), then press Run. To run on your own iPhone, choose your team under Signing & Capabilities first.
+
+The project, the scheme and the bundle identifier keep the app's first name, My Moods. A new bundle identifier would make it a different app and leave the saved days behind.
 
 ## Test
 
