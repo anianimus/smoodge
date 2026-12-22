@@ -30,7 +30,7 @@ enum Mood: Int, CaseIterable, Identifiable, Codable, Sendable {
         case .barelyGotThrough: 0xF97F35
         case .heavyDay: 0xF9A01B
         case .lostInMyThoughts: 0xF7C531
-        case .normalDay: 0x93C947
+        case .normalDay: 0xA8DB50
         case .calmAndSteady: 0x3DAA63
         case .productiveDay: 0x5BB8F5
         case .reallyGoodDay: 0x4A82F0

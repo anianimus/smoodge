@@ -196,21 +196,30 @@ extension CharacterArt {
         ]
     )
 
-    // 5: plain circle
+    // 5: soft pebble
     static let mood5 = CharacterArt(
         body: [
             Layer(fill: .body) { p in
-                p.circle(50, 50, 41)
+                p.move(8, 57)
+                p.curve(8, 31, 26, 17, 50, 17)
+                p.curve(74, 17, 92, 31, 92, 57)
+                p.curve(92, 78, 78, 86, 50, 86)
+                p.curve(22, 86, 8, 78, 8, 57)
+                p.closeSubpath()
             },
         ],
         face: [
             Layer(fill: .black) { p in
-                p.circle(36, 46, 5.2)
-                p.circle(64, 46, 5.2)
+                p.circle(37, 51, 6.2)
+                p.circle(63, 51, 6.2)
+            },
+            Layer(fill: .white) { p in
+                p.circle(39.2, 48.6, 2.3)
+                p.circle(65.2, 48.6, 2.3)
             },
             Layer(stroke: .black, width: 4.4) { p in
-                p.move(39, 63)
-                p.quad(50, 65, 61, 63)
+                p.move(43, 62.5)
+                p.quad(50, 69.5, 57, 62.5)
             },
         ]
     )
@@ -242,32 +251,36 @@ extension CharacterArt {
         ]
     )
 
-    // 7: hexagon
+    // 7: puffy star
     static let mood7 = CharacterArt(
         body: [
-            Layer(fill: .body, stroke: .body, width: 12) { p in
-                p.move(50, 13)
-                p.line(82, 31.5)
-                p.line(82, 68.5)
-                p.line(50, 87)
-                p.line(18, 68.5)
-                p.line(18, 31.5)
+            Layer(fill: .body, stroke: .body, width: 17) { p in
+                p.move(50, 16)
+                p.line(63.23, 35.8)
+                p.line(86.14, 42.26)
+                p.line(71.4, 60.95)
+                p.line(72.34, 84.74)
+                p.line(50, 76.5)
+                p.line(27.66, 84.74)
+                p.line(28.6, 60.95)
+                p.line(13.86, 42.26)
+                p.line(36.77, 35.8)
                 p.closeSubpath()
             },
         ],
         face: [
             Layer(fill: .black) { p in
-                p.pill(32, 41, 9.4, 13)
-                p.pill(58.6, 41, 9.4, 13)
+                p.pill(32, 42, 9.4, 13)
+                p.pill(58.6, 42, 9.4, 13)
             },
             Layer(stroke: .black, width: 4.2) { p in
-                p.move(38, 64)
-                p.quad(51, 73, 62, 62)
+                p.move(38, 65)
+                p.quad(51, 74, 62, 63)
             },
         ]
     )
 
-    // 8: heart
+    // 8: laughing heart
     static let mood8 = CharacterArt(
         body: [
             Layer(fill: .body, stroke: .body, width: 8) { p in
@@ -283,12 +296,26 @@ extension CharacterArt {
         ],
         face: [
             Layer(fill: .black) { p in
-                p.circle(36, 40, 5.6)
-                p.circle(64, 40, 5.6)
+                p.circle(34, 38, 6.6)
+                p.circle(66, 38, 6.6)
             },
-            Layer(stroke: .black, width: 4.8) { p in
-                p.move(33, 53)
-                p.quad(50, 75, 67, 53)
+            Layer(fill: .white) { p in
+                p.circle(36.4, 35.5, 2.4)
+                p.circle(68.4, 35.5, 2.4)
+            },
+            Layer(fill: .black, stroke: .black, width: 4.4) { p in
+                p.move(34, 50)
+                p.line(66, 50)
+                p.curve(66, 63.86, 58.96, 71, 50, 71)
+                p.curve(41.04, 71, 34, 63.86, 34, 50)
+                p.closeSubpath()
+            },
+            // The tongue
+            Layer(fill: .body) { p in
+                p.move(41.36, 66.8)
+                p.curve(43.6, 60.08, 56.4, 60.08, 58.64, 66.8)
+                p.curve(54.8, 70.58, 45.2, 70.58, 41.36, 66.8)
+                p.closeSubpath()
             },
         ]
     )
@@ -332,39 +359,11 @@ extension CharacterArt {
         ]
     )
 
-    // 10: sunburst
+    // 10: wavy sun
     static let mood10 = CharacterArt(
         body: [
-            Layer(stroke: .body, width: 11.5) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 25.714) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 51.429) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 77.143) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 102.857) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 128.571) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
-            Layer(stroke: .body, width: 11.5, turned: 154.286) { p in
-                p.move(50, 8.5)
-                p.line(50, 91.5)
-            },
             Layer(fill: .body) { p in
-                p.circle(50, 50, 34)
+                p.wave(50, 50, 41, depth: 4.6, count: 10)
             },
         ],
         face: [
