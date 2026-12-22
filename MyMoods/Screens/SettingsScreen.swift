@@ -144,7 +144,7 @@ struct SettingsScreen: View {
 
     private var refused: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Notifications are off for My\u{A0}Moods")
+            Text("Notifications are off for Smoodge")
                 .type(.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("reminder-refused")

@@ -254,7 +254,7 @@ final class MyMoodsUITests: XCTestCase {
         app.launchArguments += ["--notifications", "refused"]
         app.launch()
         tap("open-settings")
-        expect("reminder-refused", says: "Notifications are off for My\u{A0}Moods")
+        expect("reminder-refused", says: "Notifications are off for Smoodge")
         XCTAssertTrue(element("open-iphone-settings").isHittable)
         XCTAssertFalse(element("reminder-switch").exists)
         XCTAssertFalse(element("reminder-time").exists)
