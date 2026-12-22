@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Moods: how was today?</title>
+  <meta name="description" content="A free iPhone app that asks one thing, once a day: how was it? Your answers stay on your iPhone.">
+  <meta name="theme-color" content="#F283BC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/FamiljenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="characters.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+<main>
+  <!-- One day from dawn to night. Scrolling moves the sun, and its face shows the feeling of the hour. -->
+  <div class="day">
+    <div class="stage">
+      <header>
+        <a class="brand" href="#"><span data-character="8"></span>My Moods</a>
+        <a class="button small" data-store="Get the app" hidden></a>
+      </header>
+      <div class="stars" aria-hidden="true"></div>
+      <div class="sun" aria-hidden="true">
+        <div class="head"></div>
+        <svg class="tear" viewBox="0 0 20 28"><path fill="#4A82F0" d="M10 0C14 8 20 12 20 18a10 10 0 0 1-20 0C0 12 6 8 10 0Z"/></svg>
+      </div>
+      <div class="cloud" aria-hidden="true"></div>
+      <div class="cloud" aria-hidden="true"></div>
+
+      <section class="scene hero">
+        <h1>A day is bigger than a feeling.</h1>
+        <p>My Moods asks one thing, once a day: how was it? It’s free, and your answers stay on your iPhone.</p>
+        <div class="actions">
+          <a class="button" data-store="Get My Moods for iPhone">Coming soon to the App Store</a>
+          <button class="button" type="button" id="start">Scroll through a day</button>
+        </div>
+      </section>
+      <section class="scene moment right"><h2>Confident</h2><p>08:10. New shirt, green lights all the way.</p></section>
+      <section class="scene moment"><h2>Touched</h2><p>11:25. A stranger ran after you with your glove.</p></section>
+      <section class="scene moment"><h2>Cried</h2><p>14:40. It was the onions. Mostly the onions.</p></section>
+      <section class="scene moment"><h2>Furious</h2><p>17:55. At a printer.</p></section>
+      <section class="scene moment"><h2>Thrilled</h2><p>20:30. Laughed until the soup came out.</p></section>
+      <section class="scene night">
+        <h2><small>That was five feelings and one day.</small> So, how was today?</h2>
+        <div class="picker">
+          <p class="phrase" aria-hidden="true"></p>
+          <div class="tray"><div class="bar"></div></div>
+          <button class="button" type="button" id="save">Save day</button>
+        </div>
+      </section>
+
+      <div class="land" aria-hidden="true">
+        <svg class="hill" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#3DAA63" d="M0 34C10 6 26 0 40 18C52 34 62 40 76 30C88 22 95 26 100 32V100H0Z"/></svg>
+        <div class="calm"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="end" id="end">
+    <h2>Feelings pass.<br> The day is what you keep.</h2>
+    <ul>
+      <li><span data-character="7"></span>One question a day, and a note if you feel like it.</li>
+      <li><span data-character="9"></span>Free. No trial, no premium, nothing happens on day 21.</li>
+      <li><span data-character="6"></span>Everything stays on your iPhone. No account, no tracking.</li>
+    </ul>
+    <footer>
+      <a class="button" data-store="Get My Moods for iPhone">Coming soon to the App Store</a>
+      <p>For iPhone with iOS 17 or later</p>
+    </footer>
+  </section>
+</main>
+</body>
+</html>
