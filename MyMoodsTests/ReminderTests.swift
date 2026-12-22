@@ -208,8 +208,8 @@ final class ReminderTests: XCTestCase {
     func testTheNotificationHasAFixedTextAndALocalTime() throws {
         let request = SystemReminderCenter.request(for: DayReminder(day: today, hour: 21, minute: 5))
         XCTAssertEqual(request.identifier, "reminder-2026-12-21")
-        XCTAssertEqual(request.content.title, "How was today?")
-        XCTAssertEqual(request.content.body, "Choose the character that fits your day.")
+        XCTAssertEqual(request.content.title, "How was your day?")
+        XCTAssertEqual(request.content.body, "Catch a little piece of today before it goes.")
         XCTAssertNotNil(request.content.sound)
         XCTAssertNil(request.content.badge)
         let trigger = try XCTUnwrap(request.trigger as? UNCalendarNotificationTrigger)

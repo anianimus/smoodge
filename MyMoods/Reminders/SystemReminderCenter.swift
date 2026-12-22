@@ -34,8 +34,8 @@ struct SystemReminderCenter: ReminderCenter {
     /// Never holds a mood or a note, because it shows on the lock screen.
     static func request(for reminder: DayReminder) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "How was today?"
-        content.body = "Choose the character that fits your day."
+        content.title = "How was your day?"
+        content.body = "Catch a little piece of today before it goes."
         content.sound = .default
         // Without a time zone the hour stays local when the user travels.
         var calendar = Calendar(identifier: .gregorian)
