@@ -64,6 +64,7 @@ struct LaunchOptions {
     var inMemory = false
     var demo = false
     var today: DayKey?
+    /// Still the app's first name. A new one would leave the saved days behind.
     var storeName = "MyMoods"
     /// Replaces the iPhone's notifications with a fake that has this permission.
     var notifications: ReminderPermission?
