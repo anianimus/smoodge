@@ -17,17 +17,17 @@ function blend(from, to, amount) {
 const svg = (content, { box = '0 0 100 100', body = '#fff', name = '' } = {}) =>
   `<svg class="character ${name}" viewBox="${box}" style="--body: ${body}" aria-hidden="true">${content}</svg>`;
 const character = (mood, body = MOODS[mood].color, face = mood) => svg(MOODS[mood].body + MOODS[face].face, { body });
-const closeFace = mood => svg(MOODS[mood].face, { box: `${MOODS[mood].corner.join(' ')} 52 52` });
+const closeFace = mood => svg(MOODS[mood].face, { body: MOODS[mood].color, box: `${MOODS[mood].corner.join(' ')} 52 52` });
 
-// What each scene looks like, from dawn to night. `sun` is its middle as a part of the stage, wide and narrow.
-const YELLOW = '#F7C531';
+// What each scene looks like, from dawn to night. `sun` is its middle as a part of the stage, wide and tall.
+const YELLOW = MOODS[4].color;
 const SCENES = [
-  { sky: '#F283BC', face: 6, sun: [[.78, .66], [.72, .68]] },
-  { sky: '#5BB8F5', face: 7, sun: [[.24, .29], [.3, .3]] },
-  { sky: '#4A82F0', face: 9, sun: [[.7, .27], [.68, .29]] },
-  { sky: '#C9CBD3', face: 2, sun: [[.78, .3], [.66, .3]] },
-  { sky: '#F97F35', face: 1, sun: [[.78, .33], [.66, .32]] },
-  { sky: '#A77BE0', face: 10, sun: [[.76, .35], [.62, .33]] },
+  { sky: MOODS[10].color, face: 6, sun: [[.78, .66], [.72, .68]] },
+  { sun: [[.2, .29], [.3, .25]] },
+  { sun: [[.82, .27], [.68, .24]] },
+  { sun: [[.82, .3], [.66, .25]] },
+  { sun: [[.8, .33], [.68, .26]] },
+  { sun: [[.78, .35], [.64, .25]] },
   { sky: '#000000', sun: [[.76, 1.25], [.62, 1.25]] },
 ];
 const NIGHT = SCENES.length - 1;
@@ -38,16 +38,25 @@ const day = $('.day'), stage = $('.stage'), sun = $('.sun'), head = $('.head'), 
 const picker = $('.picker'), phrase = $('.phrase'), save = $('#save'), themeColor = $('meta[name=theme-color]');
 const scenes = $$('.scene'), clouds = $$('.cloud');
 
-$$('[data-character]').forEach(place => { place.innerHTML = character(Number(place.dataset.character)); });
+// A moment takes its title, its sky and the face of its sun from one mood of the app.
+scenes.forEach((scene, i) => {
+  if (!scene.dataset.mood) return;
+  const { phrase, color } = MOODS[scene.dataset.mood];
+  scene.querySelector('h2').textContent = phrase;
+  Object.assign(SCENES[i], { sky: color, face: Number(scene.dataset.mood) });
+});
+
+$$('[data-character]').forEach(place => { place.innerHTML = character(Number(place.dataset.character), place.dataset.body); });
 $('.calm').innerHTML = svg(MOODS[6].face);
 clouds[0].innerHTML = character(4, '#fff');
 clouds[1].innerHTML = character(4, '#fff', 6);
-head.innerHTML = svg('<g class="rays"></g>') + MOODS.map(mood => svg(mood.face, { name: 'face' })).join('');
-const sunBody = head.firstElementChild, rays = $('.rays'), faces = $$('.sun .face');
+head.innerHTML = svg('<g class="rays"></g>', { body: 'inherit' })
+  + MOODS.map(mood => svg(mood.face, { body: 'inherit', name: 'face' })).join('');
+const rays = $('.rays'), faces = $$('.sun .face');
 
 [
   { x: '43%', y: '42%', size: '7.5vw', color: '#fff', face: 8 },
-  { x: '56%', y: '43%', size: '11.5vw', color: '#E5392B', face: 9 },
+  { x: '56%', y: '43%', size: '11.5vw', color: MOODS[7].color, face: 9 },
   { x: '91%', y: '54%', size: '8.5vw', color: YELLOW, face: 5 },
 ].forEach(({ x, y, size, color, face }) => {
   land.insertAdjacentHTML('beforeend',
@@ -77,7 +86,7 @@ let size = {};
 
 function measure() {
   const width = stage.clientWidth, height = stage.clientHeight;
-  size = { width, height, narrow: width < 700 };
+  size = { width, height, tall: width < height * 1.1 };
   // The moon fills what is left between the question and the picker.
   const top = scenes[NIGHT].querySelector('h2').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const bottom = picker.getBoundingClientRect().top - stage.getBoundingClientRect().top;
@@ -86,7 +95,7 @@ function measure() {
 }
 
 function placeSun(night) {
-  const { width, height, narrow } = size;
+  const { width, height, tall } = size;
   const isMoon = night > .5;
   let x, y, side;
   if (isMoon) {
@@ -94,9 +103,9 @@ function placeSun(night) {
     x = width / 2;
     y = mix(-.3 * height, size.moonY, ease((night - .5) * 2));
   } else {
-    const from = Math.min(Math.floor(time), NIGHT - 1), amount = ease(time - from), way = narrow ? 1 : 0;
+    const from = Math.min(Math.floor(time), NIGHT - 1), amount = ease(time - from), way = tall ? 1 : 0;
     const [a, b] = [SCENES[from].sun[way], SCENES[from + 1].sun[way]];
-    side = Math.min(height * .36, width * (narrow ? .5 : .3));
+    side = tall ? Math.min(height * .25, width * .5) : Math.min(height * .36, width * .3);
     x = mix(a[0], b[0], amount) * width;
     y = mix(a[1], b[1], amount) * height;
   }
@@ -105,7 +114,7 @@ function placeSun(night) {
     rays.dataset.mood = body;
     rays.innerHTML = MOODS[body].body;
   }
-  sunBody.style.setProperty('--body', isMoon ? MOODS[mood].color : YELLOW);
+  head.style.setProperty('--body', isMoon ? MOODS[mood].color : YELLOW);
   rays.style.transform = isMoon ? '' : `rotate(${time * 360 / 7}deg)`;
   Object.assign(sun.style, {
     width: `${side}px`, height: `${side}px`, zIndex: isMoon ? 6 : 2, pointerEvents: 'none',
@@ -116,7 +125,7 @@ function placeSun(night) {
 }
 
 function paint() {
-  const { width, height, narrow } = size;
+  const { width, height, tall } = size;
   const from = Math.min(Math.floor(time), NIGHT - 1), nearest = Math.round(time), night = clamp(time - NIGHT + 1, 0, 1);
   const sky = blend(SCENES[from].sky, SCENES[from + 1].sky, ease(clamp((time - from - .2) / .6, 0, 1)));
   stage.style.background = sky;
@@ -134,8 +143,8 @@ function paint() {
 
   placeSun(night);
   const drift = (start, end, until) => mix(start, end, clamp(time / until, 0, 1)) * width;
-  clouds[0].style.transform = `translate(${drift(1.02, -.34, 4.6)}px, ${height * .13}px)`;
-  clouds[1].style.transform = `translate(${drift(narrow ? 1.05 : .62, -.3, 3.4)}px, ${height * .09}px)`;
+  clouds[0].style.transform = `translate(${drift(1.02, -.34, tall ? 3.4 : 4.6)}px, ${height * (tall ? .12 : .07)}px)`;
+  clouds[1].style.transform = `translate(${drift(tall ? 1.05 : .62, -.3, tall ? 2.2 : 3.4)}px, ${height * (tall ? .13 : .09)}px)`;
   stars.style.opacity = clamp((night - .5) * 2, 0, 1);
   land.style.transform = `translateY(${night * 78}%)`;
   flowers.forEach((flower, i) => { flower.style.transform = `rotate(${Math.sin(time * 2 + i) * 5}deg) scale(${1 - night})`; });
