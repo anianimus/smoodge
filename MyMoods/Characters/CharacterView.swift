@@ -14,12 +14,12 @@ struct CharacterView: View {
     }
 }
 
-/// The face alone, cropped close, for the day chips.
+/// The face alone, cropped close, to put on its mood's color.
 struct FaceView: View {
     let mood: Mood
 
     var body: some View {
-        LayersView(layers: CharacterArt.of(mood).face, bodyColor: .clear,
+        LayersView(layers: CharacterArt.of(mood).face, bodyColor: mood.color,
                    canvas: CGRect(origin: corner, size: CGSize(width: 52, height: 52)))
             .clipped()
             .accessibilityHidden(true)
@@ -39,10 +39,10 @@ struct FaceView: View {
         case .everythingWentWrong: CGPoint(x: 22, y: 35)
         case .barelyGotThrough: CGPoint(x: 22, y: 28)
         case .heavyDay: CGPoint(x: 24, y: 41)
-        case .normalDay: CGPoint(x: 24, y: 29)
+        case .normalDay: CGPoint(x: 24, y: 30)
         case .calmAndSteady: CGPoint(x: 23, y: 37)
-        case .productiveDay: CGPoint(x: 24, y: 26)
-        case .reallyGoodDay: CGPoint(x: 24, y: 25)
+        case .productiveDay: CGPoint(x: 24, y: 27)
+        case .reallyGoodDay: CGPoint(x: 24, y: 26)
         }
     }
 }

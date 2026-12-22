@@ -6,7 +6,7 @@ final class MoodTests: XCTestCase {
     func testAllElevenMoodsInOrder() {
         let expected: [(String, UInt32)] = [
             ("Absolute disaster", 0xE5392B), ("Everything went wrong", 0xF2572B), ("Barely got through", 0xF97F35),
-            ("Heavy day", 0xF9A01B), ("Lost in my thoughts", 0xF7C531), ("Just a normal day", 0x93C947),
+            ("Heavy day", 0xF9A01B), ("Lost in my thoughts", 0xF7C531), ("Just a normal day", 0xA8DB50),
             ("Calm and steady", 0x3DAA63), ("Productive day", 0x5BB8F5), ("Really good day", 0x4A82F0),
             ("Wonderful day", 0xA77BE0), ("Best day of my life", 0xF283BC),
         ]

@@ -62,4 +62,27 @@ extension Path {
         addRoundedRect(in: CGRect(x: x, y: y, width: width, height: height),
                        cornerSize: CGSize(width: radius, height: radius), style: .circular)
     }
+
+    /// A circle whose edge swings `depth` in and out `count` times, starting with a crest at the top.
+    mutating func wave(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, depth: CGFloat, count: Int) {
+        let steps = count * 4
+        let step = 2 * CGFloat.pi / CGFloat(steps)
+        /// A place on the edge and how far its curve handles reach.
+        func edge(_ index: Int) -> (point: CGPoint, handle: CGVector) {
+            let angle = CGFloat(index) * step - .pi / 2
+            let swing = CGFloat(index) * step * CGFloat(count)
+            let reach = radius + depth * cos(swing)
+            let slope = -depth * CGFloat(count) * sin(swing)
+            return (CGPoint(x: x + reach * cos(angle), y: y + reach * sin(angle)),
+                    CGVector(dx: (slope * cos(angle) - reach * sin(angle)) * step / 3,
+                             dy: (slope * sin(angle) + reach * cos(angle)) * step / 3))
+        }
+        move(to: edge(0).point)
+        for index in 0..<steps {
+            let from = edge(index), to = edge(index + 1)
+            curve(from.point.x + from.handle.dx, from.point.y + from.handle.dy,
+                  to.point.x - to.handle.dx, to.point.y - to.handle.dy, to.point.x, to.point.y)
+        }
+        closeSubpath()
+    }
 }
