@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 svg.character { display: block; width: 100%; height: 100%; overflow: visible; }
-svg.character path { stroke-linecap: round; stroke-linejoin: round; }
+svg path { stroke-linecap: round; stroke-linejoin: round; }
 
 /* A solid button does something. The outlined one waits for the App Store link. */
 .button {
@@ -37,7 +37,7 @@ button.button:active, .button[href]:active { transform: scale(.94); }
 .button[href] + button.button { background: none; color: var(--ink, #000); }
 
 /* The day */
-.js .day { height: 820vh; height: 820svh; }
+.js .day { height: 740vh; height: 740svh; }
 .stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 340px; overflow: hidden;
   background: #F283BC; color: var(--ink); --ink: #000; --paper: #fff;
@@ -57,16 +57,16 @@ button.button:active, .button[href]:active { transform: scale(.94); }
 .hero p { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.3; max-width: 27em; margin: clamp(14px, 2.4vh, 22px) 0 clamp(16px, 2.6vh, 24px); text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.moment { bottom: 32%; display: flex; flex-direction: column; align-items: flex-start; }
-.moment.right { align-items: flex-end; text-align: right; }
-/* Beside the sun on a wide stage, below it on a tall one. */
+.moment { top: clamp(76px, 15vh, 150px); }
+/* Beside the sun on a wide stage, above it on a tall one. */
 .moment h2 { font-size: min(22vh, 21vw - 8vh); line-height: .84; letter-spacing: -.06em; margin-left: -.05em; max-width: 5em; padding-bottom: .1em; }
-@media (max-aspect-ratio: 11/10) { .moment h2 { font-size: min(19.5vw, 14vh); } }
+@media (max-aspect-ratio: 11/10) { .moment h2 { font-size: min(18.4vw, 11vh); } }
 .moment p { font-size: clamp(19px, 2vw, 30px); line-height: 1.2; font-weight: 600; margin-top: 16px; text-wrap: balance; }
 /* Without scripts the page is its first and last part. */
 html:not(.js) :is(.moment, .night, #start, .brand span, .end li span) { display: none; }
 html:not(.js) .end li { display: block; }
 html:not(.js) .hero { pointer-events: auto; }
+html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -60%; border-radius: 50%; background: #3DAA63; }
 
 .night { inset: 0; z-index: 5; padding: clamp(74px, 12vh, 120px) var(--edge) 26px; display: flex; flex-direction: column; align-items: center; }
 .night h2 { font-size: clamp(34px, min(6.4vw, 11vh), 92px); letter-spacing: -.045em; line-height: .9; text-align: center; }
@@ -83,28 +83,53 @@ html:not(.js) .hero { pointer-events: auto; }
 .bar svg { width: 34px; height: 34px; opacity: 0; transition: opacity .16s; }
 .bar .on svg { opacity: 1; }
 
-.sun { position: absolute; left: 0; top: 0; z-index: 2; }
-.head, .sun .character { position: absolute; inset: 0; }
-.sun .face { opacity: 0; transition: opacity .16s; }
-.sun .face.on { opacity: 1; }
-.rays { transform-origin: 50px 50px; }
-.tear { position: absolute; left: 62%; top: 60%; width: 9%; opacity: 0; }
-.crying .tear { opacity: 1; animation: fall 1.5s ease-in infinite; }
-.furious .head { animation: shake .3s linear 3; }
-@keyframes fall { 0% { transform: translateY(-10%) scale(.4); } 25% { transform: none; } 100% { transform: translateY(420%); opacity: 0; } }
-@keyframes shake { 25% { transform: translateX(-3%) rotate(-3deg); } 75% { transform: translateX(3%) rotate(3deg); } }
-
-.cloud { position: absolute; left: 0; top: 0; z-index: 3; width: max(11vw, 96px); aspect-ratio: 1; }
-.cloud + .cloud { width: max(8vw, 64px); }
-.stars { position: absolute; inset: 0; opacity: 0; }
+/* The landscape, from the back to the front. script.js moves it with the scroll; what moves by itself is here. */
+.sky, .rainbow, .rain, .confetti, .stars, .clouds { position: absolute; inset: 0; pointer-events: none; }
+.rainbow, .land { width: 100%; height: 100%; overflow: visible; }
+.rainbow path { fill: none; stroke-linecap: butt; stroke-dasharray: 1 2; }
+.stars { opacity: 0; }
 .stars i { position: absolute; width: 5px; height: 5px; border-radius: 9px; background: #fff; }
 
-.land { position: absolute; inset: auto 0 0; height: 30%; z-index: 4; }
-.hill { position: absolute; left: -2%; top: 0; width: 104%; height: 100%; }
-.calm { position: absolute; left: 16%; top: 34%; width: min(30vh, 200px); aspect-ratio: 1; margin-top: -60px; }
-.flower { position: absolute; left: var(--x); bottom: var(--y); width: max(var(--size), 56px); aspect-ratio: 1; transform-origin: 50% 100%; }
-.flower::before { content: ""; position: absolute; left: 50%; top: 60%; width: 7px; height: 200%; margin-left: -3.5px; border-radius: 9px; background: #000; }
-.flower svg { position: relative; }
+.rain i, .confetti i { position: absolute; top: 0; transform: translateY(var(--y)) rotate(var(--turn)); }
+.rain i { --turn: 0deg !important; width: 5px; height: 26px; border-radius: 9px; background: #5BB8F5; animation: rain linear infinite; }
+.confetti i { width: 10px; height: 17px; border-radius: 4px; animation: confetti linear infinite; }
+.confetti i:nth-child(3n) { height: 11px; width: 11px; border-radius: 50%; }
+@keyframes rain { from { transform: translateY(-10vh); } to { transform: translateY(105vh); } }
+@keyframes confetti {
+  from { transform: translateY(-10vh) rotate(var(--turn)); }
+  50% { transform: translate(26px, 48vh) rotate(calc(var(--turn) + 240deg)); }
+  to { transform: translateY(105vh) rotate(calc(var(--turn) + 480deg)); }
+}
+
+.face { opacity: 0; transition: opacity .16s; }
+.face.on { opacity: 1; }
+:is(.cloud, .ground-face) .face path[fill="#000"] { fill: var(--face); }
+:is(.cloud, .ground-face) .face path[stroke="#000"] { stroke: var(--face); }
+
+.sun { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.head, .sun .character { position: absolute; inset: 0; }
+.rays { transform-origin: 50px 50px; }
+[data-scene="1"] .head { animation: shake 2.4s linear infinite; }
+[data-scene="3"] .head { animation: bounce .6s ease-in-out infinite alternate; }
+@keyframes shake {
+  0%, 24%, 100% { transform: none; }
+  4%, 12%, 20% { transform: translateX(-3%) rotate(-4deg); }
+  8%, 16% { transform: translateX(3%) rotate(4deg); }
+}
+@keyframes bounce { to { transform: translateY(-4%) scale(1.03); } }
+
+.clouds { z-index: 3; }
+.cloud { position: absolute; left: 0; top: 0; }
+.bolt { position: absolute; left: 46%; top: 72%; width: 34%; overflow: visible; animation: flash 2.4s linear infinite; }
+@keyframes flash { 0%, 5%, 10%, 60% { visibility: visible; } 4%, 9%, 61%, 100% { visibility: hidden; } }
+
+.land { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.behind, .ground { fill: currentColor; stroke: currentColor; stroke-width: 14px; }
+.stem { fill: none; stroke: #000; stroke-width: 7px; }
+.sway { animation: sway 2.6s ease-in-out calc(var(--i) * -.7s) infinite alternate; }
+[data-scene="3"] .sway { animation: dance .6s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes dance { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
 /* After the day */
 .end { --ink: #fff; --paper: #000; background: #000; color: #fff; padding: 14vh var(--edge) 40px; }
@@ -121,9 +146,6 @@ html:not(.js) .hero { pointer-events: auto; }
 .end .button { min-height: 72px; padding: 0 38px 1px; font-size: 22px; }
 
 @media (max-width: 700px) {
-  .moment { bottom: 33%; }
-  .land { height: 28%; }
-  .calm { left: 4%; }
   .bar { --wide: 60px; }
   .stars i:not(:nth-child(3n)) { display: none; }
   .end li:nth-child(n) { margin-left: 0; }
@@ -135,11 +157,8 @@ html:not(.js) .hero { pointer-events: auto; }
 }
 
 @media (max-height: 480px) {
-  .cloud { display: none; }
-  .moment { bottom: 37%; }
   .moment h2 { font-size: 19vh; }
   .moment p { margin-top: 10px; }
-  .flower { width: 56px; }
   .night small { display: none; }
   .picker { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; }
   .phrase { grid-column: 1 / -1; margin-bottom: 10px; }
