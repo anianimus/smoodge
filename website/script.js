@@ -98,7 +98,7 @@ const FLOWERS = [
   { x: [.64, .67], color: SKY, face: [9, 1, 5, 10], size: [1.35, 1.1, 1, 1.5, 0], tallSize: [1, 1.1, 1, 1.2, 0], height: [.6, 1.5, .8, 1.9, 0] },
   { x: [.73, .76], color: RED, face: [9, 3, 5, 9], size: [0, 0, 1, .8, 0], tallSize: [0, 0, 0, .8, 0], height: [0, 0, .8, .15, 0] },
   { x: [.82, .97], color: WHITE, face: [9, 3, 5, 8], size: [0, 0, 1, .85, 0], tallSize: [0, 0, 0, .8, 0], height: [0, 0, .8, .05, 0] },
-  { x: [.91, .86], color: PURPLE, face: [5, 0, 5, 10], size: [1, 1, 1, 1.45, 0], height: [.6, 1.4, .8, 2.3, 0] },
+  { x: [.91, .86], color: PURPLE, face: [5, 0, 5, 10], size: [1, 1, 1, 1.45, 0], height: [.6, 1.4, .8, 2.3, 0], tallHeight: [-.15, 1.4, .8, 2.3, 0] },
   { x: [.36, .34], color: YELLOW, face: [9, 3, 5, 10], size: [0, 0, 0, 1, 0], height: [0, 0, 0, .55, 0] },
   { x: [.04, .06], color: BLUE, face: [9, 3, 5, 9], size: [0, 0, 0, 1, 0], height: [0, 0, 0, .7, 0] },
 ];
@@ -250,11 +250,11 @@ function placeLand() {
   groundFace.style.setProperty('--face', nowColor([BLACK, WHITE, BLACK, BLACK, BLACK]));
 
   const wilt = now(WILT);
-  FLOWERS.forEach(({ x: places, size: sizes, tallSize = sizes, height: heights, element, stem, bloom: flower }) => {
+  FLOWERS.forEach(({ x: places, size: sizes, tallSize = sizes, height: heights, tallHeight = heights, element, stem, bloom: flower }) => {
     const x = places[size.tall ? 1 : 0], wide = now(size.tall ? tallSize : sizes) * bloom, level = levelAt(GROUND, x) * height;
     element.style.display = wide < 2 ? 'none' : '';
     // The stem starts inside the ground, so the flower grows out of it. The storm bends it to the left.
-    const root = Math.max(level * .55, 0), rise = now(heights) * bloom;
+    const root = Math.max(level * .55, 0), rise = now(size.tall ? tallHeight : heights) * bloom;
     const tipX = -wilt * rise * .75, tipY = -root - rise * (1 - .5 * wilt);
     element.setAttribute('transform', `translate(${width * x} ${height - level + root})`);
     stem.setAttribute('d', `M0 0C0 ${-(root + rise) * .6} ${tipX * .9} ${-root - rise * (1 + .5 * wilt)} ${tipX} ${tipY}`);
