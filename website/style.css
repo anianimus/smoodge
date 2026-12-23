@@ -1,0 +1,183 @@
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("fonts/FamiljenGrotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --edge: clamp(18px, 3vw, 44px);
+  --settle: cubic-bezier(.3, .9, .3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: #000; -webkit-text-size-adjust: 100%; }
+body { font: 500 17px/1.4 "Familjen Grotesk", system-ui, sans-serif; color: #000; -webkit-font-smoothing: antialiased; }
+h1, h2 { font-weight: 700; text-wrap: balance; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+svg.character { display: block; width: 100%; height: 100%; overflow: visible; }
+svg path { stroke-linecap: round; stroke-linejoin: round; }
+
+/* A solid button does something. The outlined one waits for the App Store link. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 0 28px 1px; border: 3px solid var(--ink, #000); border-radius: 99px;
+  color: var(--ink, #000); background: none;
+  font-weight: 600; font-size: 18px; line-height: 1.1; text-decoration: none; white-space: nowrap;
+  transition: transform .12s ease-out;
+}
+button.button, .button[href] { background: var(--ink, #000); color: var(--paper, #fff); }
+button.button:active, .button[href]:active { transform: scale(.94); }
+.button.small { min-height: 44px; padding: 0 20px 1px; font-size: 16px; }
+/* Once there is a link, it is the main button. */
+.button[href] + button.button { background: none; color: var(--ink, #000); }
+
+/* The day */
+.js .day { height: 740vh; height: 740svh; }
+.stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 340px; overflow: hidden;
+  background: #F283BC; color: var(--ink); --ink: #000; --paper: #fff;
+}
+.stage.dark { --ink: #fff; --paper: #000; }
+.stage > header {
+  position: absolute; inset: 22px var(--edge) auto; z-index: 7; min-height: 44px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -.03em; }
+.brand span { width: 34px; height: 34px; }
+
+.scene { position: absolute; left: var(--edge); right: var(--edge); z-index: 1; opacity: 0; pointer-events: none; }
+.scene.on { pointer-events: auto; }
+.hero { opacity: 1; z-index: 5; top: clamp(76px, 15vh, 150px); max-width: 1100px; }
+.hero h1 { font-size: clamp(44px, min(9.4vw, 17vh), 150px); letter-spacing: -.055em; line-height: .86; }
+.hero p { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.3; max-width: 27em; margin: clamp(14px, 2.4vh, 22px) 0 clamp(16px, 2.6vh, 24px); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.moment { top: clamp(76px, 15vh, 150px); }
+/* Beside the sun on a wide stage, above it on a tall one. */
+.moment h2 { font-size: min(22vh, 21vw - 8vh); line-height: .84; letter-spacing: -.06em; margin-left: -.05em; max-width: 5em; padding-bottom: .1em; }
+@media (max-aspect-ratio: 11/10) { .moment h2 { font-size: min(18.4vw, 11vh); } }
+.moment p { font-size: clamp(19px, 2vw, 30px); line-height: 1.2; font-weight: 600; margin-top: 16px; text-wrap: balance; }
+/* Without scripts the page is its first and last part. */
+html:not(.js) :is(.moment, .night, #start, .brand span, .end li span) { display: none; }
+html:not(.js) .end li { display: block; }
+html:not(.js) .hero { pointer-events: auto; }
+html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -60%; border-radius: 50%; background: #3DAA63; }
+
+.night { inset: 0; z-index: 5; padding: clamp(74px, 12vh, 120px) var(--edge) 26px; display: flex; flex-direction: column; align-items: center; }
+.night h2 { font-size: clamp(34px, min(6.4vw, 11vh), 92px); letter-spacing: -.045em; line-height: .9; text-align: center; }
+.night small { display: block; font-size: max(.36em, 17px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin-bottom: .5em; }
+.picker { margin-top: auto; width: min(100%, 680px); text-align: center; }
+.picker .button { width: 100%; margin-top: 12px; }
+.phrase { font-size: clamp(28px, 3.4vw, 46px); font-weight: 700; letter-spacing: -.035em; line-height: 1; margin-bottom: 16px; }
+
+/* The app's color bar: eleven capsules, the chosen one wide enough for its face. */
+.tray { background: #fff; border-radius: 99px; padding: 8px; }
+.bar { --wide: 68px; display: flex; gap: 4px; height: 56px; border-radius: 99px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bar span { flex: 1 1 0; min-width: 0; display: grid; place-items: center; border-radius: 99px; overflow: hidden; transition: flex .42s var(--settle); }
+.bar span.on { flex: 0 0 var(--wide); }
+.bar svg { width: 34px; height: 34px; opacity: 0; transition: opacity .16s; }
+.bar .on svg { opacity: 1; }
+
+/* The landscape, from the back to the front. script.js moves it with the scroll; what moves by itself is here. */
+.sky, .rainbow, .rain, .confetti, .stars, .clouds { position: absolute; inset: 0; pointer-events: none; }
+.rainbow, .land { width: 100%; height: 100%; overflow: visible; }
+.rainbow path { fill: none; stroke-linecap: butt; stroke-dasharray: 1 2; }
+.stars { opacity: 0; }
+.stars i { position: absolute; width: 5px; height: 5px; border-radius: 9px; background: #fff; }
+
+.rain i, .confetti i { position: absolute; top: 0; transform: translateY(var(--y)) rotate(var(--turn)); }
+.rain i { --turn: 0deg !important; width: 5px; height: 26px; border-radius: 9px; background: #5BB8F5; animation: rain linear infinite; }
+.confetti i { width: 10px; height: 17px; border-radius: 4px; animation: confetti linear infinite; }
+.confetti i:nth-child(3n) { height: 11px; width: 11px; border-radius: 50%; }
+@keyframes rain { from { transform: translateY(-10vh); } to { transform: translateY(105vh); } }
+@keyframes confetti {
+  from { transform: translateY(-10vh) rotate(var(--turn)); }
+  50% { transform: translate(26px, 48vh) rotate(calc(var(--turn) + 240deg)); }
+  to { transform: translateY(105vh) rotate(calc(var(--turn) + 480deg)); }
+}
+
+.face { opacity: 0; transition: opacity .16s; }
+.face.on { opacity: 1; }
+:is(.cloud, .ground-face) .face path[fill="#000"] { fill: var(--face); }
+:is(.cloud, .ground-face) .face path[stroke="#000"] { stroke: var(--face); }
+
+.sun { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.head, .sun .character { position: absolute; inset: 0; }
+.rays { transform-origin: 50px 50px; }
+[data-scene="1"] .head { animation: shake 2.4s linear infinite; }
+[data-scene="3"] .head { animation: bounce .6s ease-in-out infinite alternate; }
+@keyframes shake {
+  0%, 24%, 100% { transform: none; }
+  4%, 12%, 20% { transform: translateX(-3%) rotate(-4deg); }
+  8%, 16% { transform: translateX(3%) rotate(4deg); }
+}
+@keyframes bounce { to { transform: translateY(-4%) scale(1.03); } }
+
+.clouds { z-index: 3; }
+.cloud { position: absolute; left: 0; top: 0; }
+.bolt { position: absolute; left: 46%; top: 72%; width: 34%; overflow: visible; animation: flash 2.4s linear infinite; }
+@keyframes flash { 0%, 5%, 10%, 60% { visibility: visible; } 4%, 9%, 61%, 100% { visibility: hidden; } }
+
+.land { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.behind, .ground { fill: currentColor; stroke: currentColor; stroke-width: 14px; }
+.stem { fill: none; stroke: #000; stroke-width: 7px; }
+.sway { animation: sway 2.6s ease-in-out calc(var(--i) * -.7s) infinite alternate; }
+[data-scene="3"] .sway { animation: dance .6s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes dance { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+/* After the day */
+.end { --ink: #fff; --paper: #000; background: #000; color: #fff; padding: 14vh var(--edge) 12vh; }
+.end h2 { font-size: clamp(44px, 8.6vw, 136px); letter-spacing: -.045em; line-height: .9; text-wrap: balance; }
+.end ul { list-style: none; padding: 0; margin: 11vh 0 12vh; display: grid; gap: clamp(26px, 5vh, 52px); }
+.end li {
+  display: grid; grid-template-columns: clamp(74px, 11vw, 150px) minmax(0, 17em); gap: clamp(18px, 3vw, 48px); align-items: center;
+  font-size: clamp(24px, 3.5vw, 52px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance;
+}
+.end li:nth-child(2) { margin-left: 10vw; }
+.end li:nth-child(3) { margin-left: 20vw; }
+.end li span { aspect-ratio: 1; }
+.end .button { min-height: 72px; padding: 0 38px 1px; font-size: 22px; }
+
+body > footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 0 var(--edge); padding: 14px 0;
+  border-top: 1px solid #444; color: #fff; font-size: 16px;
+}
+body > footer a { color: inherit; padding: 12px 0; text-underline-offset: .25em; }
+
+/* The privacy policy is a plain document. */
+.policy { background: #fff; }
+.policy main { max-width: 680px; margin: 0 auto; padding: 32px 20px 72px; }
+.policy a { color: inherit; text-underline-offset: .25em; }
+.policy h1 { font-size: 34px; letter-spacing: -.03em; line-height: 1.1; margin-top: 32px; }
+.policy h2 { font-size: 20px; letter-spacing: -.01em; line-height: 1.25; margin-top: 32px; }
+.policy p { margin-top: 8px; line-height: 1.5; text-wrap: pretty; }
+
+@media (max-width: 700px) {
+  .bar { --wide: 60px; }
+  .stars i:not(:nth-child(3n)) { display: none; }
+  .end li:nth-child(n) { margin-left: 0; }
+  .end .button { padding: 0 24px 1px; font-size: 19px; }
+}
+
+@media (max-width: 360px) {
+  .button, .end .button { padding: 0 18px 1px; font-size: 17px; }
+}
+
+@media (max-height: 480px) {
+  .moment h2 { font-size: 19vh; }
+  .moment p { margin-top: 10px; }
+  .night small { display: none; }
+  .picker { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; }
+  .phrase { grid-column: 1 / -1; margin-bottom: 10px; }
+  .picker .button { margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smoodge: how was your day?</title>
+  <meta name="description" content="Answer once a day and see your calendar fill with colors. Smoodge is free, and your answers stay on your iPhone.">
+  <meta name="theme-color" content="#F283BC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/FamiljenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="characters.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+<main>
+  <!-- From dawn to night through three kinds of days. Scrolling changes the whole landscape, which script.js draws.
+       It also writes the title of each day: the app's own words for that mood. -->
+  <div class="day">
+    <div class="stage">
+      <header>
+        <a class="brand" href="#"><span data-character="8" data-body="#fff"></span>Smoodge</a>
+        <a class="button small" data-store="Get the app" hidden></a>
+      </header>
+      <div class="sky" aria-hidden="true"></div>
+      <svg class="rainbow" aria-hidden="true"></svg>
+      <div class="stars" aria-hidden="true"></div>
+      <div class="confetti" aria-hidden="true"></div>
+      <div class="rain" aria-hidden="true"></div>
+      <div class="sun" aria-hidden="true"><div class="head"></div></div>
+      <div class="clouds" aria-hidden="true"></div>
+
+      <section class="scene hero">
+        <h1>How was<br> your day?</h1>
+        <p>Answer once a day and see your calendar fill with colors. It’s free, and your answers stay on your iPhone.</p>
+        <div class="actions">
+          <a class="button" data-store="Get Smoodge for iPhone">Coming soon to the App Store</a>
+          <button class="button" type="button" id="start">Scroll through the days</button>
+        </div>
+      </section>
+      <section class="scene moment" data-mood="0"><h2></h2><p>You just want it to be over.</p></section>
+      <section class="scene moment" data-mood="5"><h2></h2><p>Nothing special, and that’s fine.</p></section>
+      <section class="scene moment" data-mood="10"><h2></h2><p>You don’t want it to end.</p></section>
+      <section class="scene night">
+        <h2><small>Good, bad or in between.</small> So, how was today?</h2>
+        <div class="picker">
+          <p class="phrase" aria-hidden="true"></p>
+          <div class="tray"><div class="bar"></div></div>
+          <button class="button" type="button" id="save">Save day</button>
+        </div>
+      </section>
+
+      <svg class="land" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <section class="end" id="end">
+    <h2>Simple, free and private.</h2>
+    <ul>
+      <li><span data-character="7"></span>One question a day, and a note if you feel like it.</li>
+      <li><span data-character="9"></span>Free. No trial, no subscription, nothing to unlock.</li>
+      <li><span data-character="6"></span>Everything stays on your iPhone. No account, no tracking.</li>
+    </ul>
+    <a class="button" data-store="Get Smoodge for iPhone">Coming soon to the App Store</a>
+  </section>
+</main>
+<footer>
+  <p>© 2026 Smoodge</p>
+  <a href="privacy.html">Privacy policy</a>
+</footer>
+</body>
+</html>

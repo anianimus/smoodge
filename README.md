@@ -28,6 +28,14 @@ Debug builds accept these launch arguments:
 
 Use `--demo` with `--in-memory` or `--store`, because it writes its entries to the store that is open.
 
+## Website
+
+`website/` is the app's website: plain files with no build step, no cookies and no requests to other servers. Open `website/index.html` in a browser to see it, and serve the folder as it is to publish it.
+
+- Once the app is in the App Store, set `APP_STORE_URL` in `website/script.js`. Until then the page says that the app is coming soon.
+- After a change to the characters, phrases or colors, run `python3 tools/website-characters.py`.
+- `website/privacy.html` is the privacy policy that App Store Connect links to. When the app starts to store, send or share something new, change the text and its date.
+
 ## Font
 
-Familjen Grotesk, under the SIL Open Font License in `MyMoods/Fonts/OFL.txt`.
+Familjen Grotesk, under the SIL Open Font License in `MyMoods/Fonts/OFL.txt`. The website has its own copy in `website/fonts`.
