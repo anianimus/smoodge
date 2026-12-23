@@ -142,7 +142,6 @@ html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -
 .end li:nth-child(2) { margin-left: 10vw; }
 .end li:nth-child(3) { margin-left: 20vw; }
 .end li span { aspect-ratio: 1; }
-.end footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
 .end .button { min-height: 72px; padding: 0 38px 1px; font-size: 22px; }
 
 @media (max-width: 700px) {
