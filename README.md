@@ -34,6 +34,7 @@ Use `--demo` with `--in-memory` or `--store`, because it writes its entries to t
 
 - Once the app is in the App Store, set `APP_STORE_URL` in `website/script.js`. Until then the page says that the app is coming soon.
 - After a change to the characters, phrases or colors, run `python3 tools/website-characters.py`.
+- `website/privacy.html` is the privacy policy that App Store Connect links to. When the app starts to store, send or share something new, change the text and its date.
 
 ## Font
 

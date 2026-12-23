@@ -63,7 +63,7 @@ button.button:active, .button[href]:active { transform: scale(.94); }
 @media (max-aspect-ratio: 11/10) { .moment h2 { font-size: min(18.4vw, 11vh); } }
 .moment p { font-size: clamp(19px, 2vw, 30px); line-height: 1.2; font-weight: 600; margin-top: 16px; text-wrap: balance; }
 /* Without scripts the page is its first and last part. */
-html:not(.js) :is(.moment, .night, #start, .brand span, .end li span) { display: none; }
+html:not(.js) :is(.moment, .night, #start, .brand span, .end li span, [data-face], .sunrise) { display: none; }
 html:not(.js) .end li { display: block; }
 html:not(.js) .hero { pointer-events: auto; }
 html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -60%; border-radius: 50%; background: #3DAA63; }
@@ -142,13 +142,34 @@ html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -
 .end li:nth-child(2) { margin-left: 10vw; }
 .end li:nth-child(3) { margin-left: 20vw; }
 .end li span { aspect-ratio: 1; }
+.end footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.end footer a:not(.button) { color: inherit; padding: 12px 0; text-underline-offset: .25em; }
 .end .button { min-height: 72px; padding: 0 38px 1px; font-size: 22px; }
+
+/* The privacy policy */
+.policy { background: #F283BC; }
+.policy > header { position: relative; padding: 22px var(--edge) clamp(130px, 17vw, 270px); }
+.policy .brand { min-height: 44px; }
+.policy h1 { font-size: clamp(44px, 9.4vw, 150px); letter-spacing: -.055em; line-height: .86; margin-top: clamp(32px, 7vh, 80px); }
+.policy p { font-size: clamp(18px, 1.7vw, 25px); line-height: 1.35; max-width: 32em; text-wrap: pretty; }
+.policy h1 + p { font-size: clamp(21px, 2.4vw, 36px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; max-width: 22em; margin-top: 20px; }
+.policy .date { margin-top: 14px; }
+/* The sun waits behind the first hill. */
+.sunrise { position: absolute; right: 8vw; bottom: 0; width: clamp(120px, 20vw, 320px); }
+.policy section, .policy footer { position: relative; padding: clamp(28px, 4vw, 60px) var(--edge) clamp(90px, 13vw, 200px); background: var(--hill); }
+.policy section > svg, .policy footer > svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(44px, 8vw, 120px); fill: var(--hill); }
+.policy section { display: grid; grid-template-columns: clamp(84px, 13vw, 190px) minmax(0, 1fr); gap: clamp(18px, 4vw, 64px); align-items: start; }
+.policy h2 { font-size: clamp(30px, 4.6vw, 70px); letter-spacing: -.045em; line-height: .95; margin-bottom: .35em; }
+.policy footer { --hill: #000; --ink: #fff; --paper: #000; color: #fff; padding-bottom: 44px; }
+.policy footer .button { margin-top: 24px; }
 
 @media (max-width: 700px) {
   .bar { --wide: 60px; }
   .stars i:not(:nth-child(3n)) { display: none; }
   .end li:nth-child(n) { margin-left: 0; }
   .end .button { padding: 0 24px 1px; font-size: 19px; }
+  .policy section { grid-template-columns: 1fr; }
+  .policy [data-face] { width: 84px; }
 }
 
 @media (max-width: 360px) {
