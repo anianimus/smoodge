@@ -132,7 +132,7 @@ html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -
 @keyframes dance { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
 /* After the day */
-.end { --ink: #fff; --paper: #000; background: #000; color: #fff; padding: 14vh var(--edge) 40px; }
+.end { --ink: #fff; --paper: #000; background: #000; color: #fff; padding: 14vh var(--edge) 12vh; }
 .end h2 { font-size: clamp(44px, 8.6vw, 136px); letter-spacing: -.045em; line-height: .9; text-wrap: balance; }
 .end ul { list-style: none; padding: 0; margin: 11vh 0 12vh; display: grid; gap: clamp(26px, 5vh, 52px); }
 .end li {
@@ -142,9 +142,13 @@ html:not(.js) .stage::after { content: ""; position: absolute; inset: 80% -20% -
 .end li:nth-child(2) { margin-left: 10vw; }
 .end li:nth-child(3) { margin-left: 20vw; }
 .end li span { aspect-ratio: 1; }
-.end footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
-.end footer a:not(.button) { color: inherit; padding: 12px 0; text-underline-offset: .25em; }
 .end .button { min-height: 72px; padding: 0 38px 1px; font-size: 22px; }
+
+body > footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 0 var(--edge); padding: 14px 0;
+  border-top: 1px solid #444; color: #fff; font-size: 16px;
+}
+body > footer a { color: inherit; padding: 12px 0; text-underline-offset: .25em; }
 
 /* The privacy policy is a plain document. */
 .policy { background: #fff; }
