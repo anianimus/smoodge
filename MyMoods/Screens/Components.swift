@@ -132,6 +132,28 @@ struct Check: View {
     }
 }
 
+/// An arrow that leaves its box.
+struct ShareIcon: View {
+    var body: some View {
+        Path { path in
+            path.move(11, 13)
+            path.line(11, 2.8)
+            path.move(7.3, 6.3)
+            path.line(11, 2.6)
+            path.line(14.7, 6.3)
+            path.move(7, 9.8)
+            path.line(4.6, 9.8)
+            path.line(4.6, 19)
+            path.line(17.4, 19)
+            path.line(17.4, 9.8)
+            path.line(15, 9.8)
+        }
+        .stroke(.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The two controls of the settings.
 struct SlidersIcon: View {
     var body: some View {

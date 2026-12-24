@@ -260,6 +260,22 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("reminder-time").exists)
     }
 
+    func testDaysCanBeExportedOnceOneIsSaved() {
+        app.launch()
+        tap("open-settings")
+        expect("export-summary", says: "Save your first day, then export it here.")
+        XCTAssertFalse(element("export-csv").exists)
+        tap("close-settings")
+        choose(8)
+        tap("save-day")
+        expect("saved-phrase", says: "Really good day")
+        tap("open-settings")
+        expect("export-summary", says: "One file with every day, mood and note.")
+        for format in ["csv", "txt", "json"] {
+            XCTAssertTrue(element("export-\(format)").isHittable, "\(format) is missing")
+        }
+    }
+
     private func expect(_ identifier: String, is value: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
         XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
