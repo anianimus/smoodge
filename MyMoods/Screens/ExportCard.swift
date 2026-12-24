@@ -1,11 +1,12 @@
 import SwiftUI
 import UIKit
 
-/// Hands every saved day to the share sheet, as a file in the format the user taps.
+/// Hands every saved day to the share sheet, as a file in the format the user picks.
 struct ExportCard: View {
     let entries: [DayKey: Entry]
     let today: DayKey
 
+    @State private var format = DayExport.Format.csv
     @State private var file: ExportedFile?
     @State private var exportFailed = false
 
@@ -22,11 +23,16 @@ struct ExportCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if !entries.isEmpty {
-                VStack(spacing: 8) {
-                    ForEach(DayExport.Format.allCases) { format in
-                        FormatRow(format: format) { export(format) }
-                    }
+                VStack(alignment: .leading, spacing: 10) {
+                    FormatSwitch(format: $format)
+                    Text(format.purpose)
+                        .type(.sub)
+                        .foregroundStyle(Color.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("export-purpose")
                 }
+                BlackButton(title: "Export", action: export)
+                    .accessibilityIdentifier("export")
             }
         }
         .padding(.top, 12)
@@ -44,7 +50,7 @@ struct ExportCard: View {
         }
     }
 
-    private func export(_ format: DayExport.Format) {
+    private func export() {
         do {
             file = ExportedFile(url: try ExportFolder().write(DayExport(format: format, entries: entries, today: today)))
         } catch {
@@ -58,49 +64,57 @@ private struct ExportedFile: Identifiable {
     var id: URL { url }
 }
 
-private struct FormatRow: View {
-    let format: DayExport.Format
-    let action: () -> Void
-
-    private var title: String {
-        switch format {
-        case .csv: "Spreadsheet"
-        case .txt: "Text"
-        case .json: "Data"
+private extension DayExport.Format {
+    var purpose: String {
+        switch self {
+        case .csv: "For Excel, Numbers or Sheets."
+        case .txt: "To read, print or paste."
+        case .json: "For other apps and scripts."
         }
     }
+}
 
-    private var purpose: String {
-        switch format {
-        case .csv: "CSV for Excel, Numbers or Sheets"
-        case .txt: "TXT to read, print or paste"
-        case .json: "JSON for other apps and scripts"
-        }
-    }
+/// The formats side by side. The chosen one is black, and that black slides to the next one.
+private struct FormatSwitch: View {
+    @Binding var format: DayExport.Format
+    @Namespace private var track
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).type(.pill)
-                    Text(purpose)
-                        .type(.sub)
-                        .foregroundStyle(Color.soft)
+        HStack(spacing: 0) {
+            ForEach(DayExport.Format.allCases) { option in
+                let isChosen = option == format
+                Button {
+                    withAnimation(reduceMotion ? nil : Flight.animation) { format = option }
+                } label: {
+                    Text(option.rawValue.uppercased())
+                        .type(.pill)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(isChosen ? .white : Color.soft)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background {
+                            if isChosen {
+                                Capsule(style: .circular)
+                                    .fill(.black)
+                                    .matchedGeometryEffect(id: "chosen", in: track)
+                            }
+                        }
+                        .contentShape(.capsule)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                ShareIcon()
+                .buttonStyle(.plain)
+                .accessibilityHint(option.purpose)
+                .accessibilityAddTraits(isChosen ? .isSelected : [])
+                .accessibilityIdentifier("export-\(option.rawValue)")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(.white, in: .rect(cornerRadius: 18, style: .circular))
-            .contentShape(.rect(cornerRadius: 18, style: .circular))
         }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel("Export as \(title.lowercased())")
-        .accessibilityHint(purpose)
-        .accessibilityIdentifier("export-\(format.rawValue)")
+        .padding(4)
+        .background(.white, in: Capsule(style: .circular))
+        .sensoryFeedback(.selection, trigger: format)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Format")
     }
 }
 

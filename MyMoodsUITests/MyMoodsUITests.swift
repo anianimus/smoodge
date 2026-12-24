@@ -271,9 +271,12 @@ final class MyMoodsUITests: XCTestCase {
         expect("saved-phrase", says: "Really good day")
         tap("open-settings")
         expect("export-summary", says: "One file with every day, mood and note.")
-        for format in ["csv", "txt", "json"] {
-            XCTAssertTrue(element("export-\(format)").isHittable, "\(format) is missing")
-        }
+        XCTAssertTrue(element("export-csv").isSelected)
+        tap("export-json")
+        expect("export-purpose", says: "For other apps and scripts.")
+        XCTAssertTrue(element("export-json").isSelected)
+        XCTAssertFalse(element("export-csv").isSelected)
+        XCTAssertTrue(element("export").isHittable)
     }
 
     private func expect(_ identifier: String, is value: String, file: StaticString = #filePath, line: UInt = #line) {
