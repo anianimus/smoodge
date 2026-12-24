@@ -75,10 +75,11 @@ struct NamesCard: View {
         }
         .type(.name)
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 48)
+        // Leaves room for the pencil, and one line for the longest phrase on the narrowest iPhone.
+        .padding(.horizontal, 38)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, minHeight: 56)
-        .overlay(alignment: .trailing) { Pencil().padding(.trailing, 18) }
+        .overlay(alignment: .trailing) { Pencil().padding(.trailing, 14) }
         .background(.white, in: .rect(cornerRadius: 28, style: .circular))
         .overlay {
             RoundedRectangle(cornerRadius: 28, style: .circular)
