@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Gives a day another name. The color bar picks the day, and what is typed counts at once.
 struct NamesCard: View {
@@ -50,15 +51,7 @@ struct NamesCard: View {
             .id(mood)
             .transition(.asymmetric(insertion: reduceMotion ? .identity : .scale(scale: 0.8), removal: .identity))
             .frame(maxWidth: .infinity)
-            .contentShape(.rect)
-            // Alongside the page's own scrolling.
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 20).onEnded { drag in
-                    let way = drag.translation
-                    guard abs(way.width) > abs(way.height) else { return }
-                    show(.nearest(to: CGFloat(mood.rawValue + (way.width < 0 ? 1 : -1))))
-                }
-            )
+            .overlay { SidewaysSwipe { show(.nearest(to: CGFloat(mood.rawValue + $0))) } }
     }
 
     /// Every name is laid out, so the bar stays in place when one of them needs more lines.
@@ -149,6 +142,43 @@ struct NamesCard: View {
             text = String(typed.prefix(MoodNames.longest))
         } else {
             diary.rename(mood, to: typed)
+        }
+    }
+}
+
+/// Reports a finger that moved sideways. A DragGesture here keeps the page from scrolling, even as a simultaneous one.
+private struct SidewaysSwipe: UIViewRepresentable {
+    /// Gets 1 after a move to the left, which brings the next one, and -1 after a move to the right.
+    let onEnd: (Int) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onEnd: onEnd) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.move))
+        pan.delegate = context.coordinator
+        view.addGestureRecognizer(pan)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.onEnd = onEnd }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var onEnd: (Int) -> Void
+
+        init(onEnd: @escaping (Int) -> Void) { self.onEnd = onEnd }
+
+        @objc func move(_ pan: UIPanGestureRecognizer) {
+            let way = pan.translation(in: pan.view).x
+            guard pan.state == .ended, abs(way) >= 20 else { return }
+            onEnd(way < 0 ? 1 : -1)
+        }
+
+        /// Every other direction belongs to the page.
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
+            let speed = pan.velocity(in: pan.view)
+            return abs(speed.x) > abs(speed.y)
         }
     }
 }
