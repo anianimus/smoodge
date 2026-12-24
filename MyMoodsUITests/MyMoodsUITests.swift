@@ -377,7 +377,8 @@ final class MyMoodsUITests: XCTestCase {
         func point(_ x: CGFloat) -> XCUICoordinate {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * x, dy: row))
         }
-        for _ in 0..<12 where !(older.exists && older.isHittable) {
+        // A chip can exist while it is still left of the screen. Asking whether that one is hittable fails the test.
+        for _ in 0..<12 where !(older.exists && older.frame.minX > 0) {
             point(0.2).press(forDuration: 0.05, thenDragTo: point(0.8))
         }
         tap("day-2026-12-03")

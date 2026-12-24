@@ -92,29 +92,28 @@ struct NamesCard: View {
 
     /// Its place stays empty while the day has the app's phrase, for the same reason.
     private var originalButton: some View {
-        let isOwn = diary.names.isOwn(mood)
-        return Button {
-            text = mood.phrase
-        } label: {
-            ZStack {
-                ForEach(Mood.allCases) { option in
-                    let isShown = option == mood
-                    Text("Use “\(option.phrase)” again")
-                        .underline(color: .line)
-                        .opacity(isShown ? 1 : 0)
-                        .accessibilityHidden(!isShown)
+        ZStack {
+            ForEach(Mood.allCases) { originalLabel($0).hidden() }
+            if diary.names.isOwn(mood) {
+                Button {
+                    text = mood.phrase
+                } label: {
+                    originalLabel(mood)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
                 }
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("original-name")
             }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+    }
+
+    private func originalLabel(_ mood: Mood) -> some View {
+        Text("Use “\(mood.phrase)” again")
+            .underline(color: .line)
             .type(.pill)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(PressableStyle())
-        .opacity(isOwn ? 1 : 0)
-        .disabled(!isOwn)
-        .accessibilityHidden(!isOwn)
-        .accessibilityIdentifier("original-name")
     }
 
     private var bar: some View {
