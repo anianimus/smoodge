@@ -277,7 +277,8 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("original-name").exists)
         // Behind the last letter.
         element("day-name").coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        // The first keyboard after the simulator starts takes long to load.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 30))
         element("day-name").typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 15) + "Slow and cozy")
         expect("names-bar", is: "Slow and cozy, 6 out of 10")
         expect("original-name", says: "Use “Calm and steady” again")
