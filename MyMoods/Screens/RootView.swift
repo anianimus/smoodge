@@ -71,18 +71,20 @@ struct RootView: View {
                 .zIndex(1)
             }
 
-            if !diary.isEditing {
-                GeometryReader { geometry in
-                    TabBar(isCalendar: isCalendarOpen, height: ScreenSize(geometry, hasTabBar: true).bar,
-                           onDay: closeCalendar, onCalendar: openCalendar)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .ignoresSafeArea()
+            ZStack {
+                if hasTabBar {
+                    GeometryReader { geometry in
+                        TabBar(isCalendar: isCalendarOpen, height: ScreenSize(geometry, hasTabBar: true).bar,
+                               onDay: closeCalendar, onCalendar: openCalendar)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .ignoresSafeArea()
+                    }
+                    .transition(.opacity)
                 }
-                .ignoresSafeArea(.keyboard)
-                .transition(.opacity)
-                .zIndex(2)
-                .accessibilityHidden(diary.isWriting || isSettingsOpen)
             }
+            .animation(reduceMotion ? nil : Self.fading, value: hasTabBar)
+            .ignoresSafeArea(.keyboard)
+            .zIndex(2)
 
             if let noteMood {
                 GeometryReader { geometry in
@@ -98,7 +100,8 @@ struct RootView: View {
             if isSettingsOpen {
                 GeometryReader { geometry in
                     SettingsScreen(diary: diary, reminder: reminder, screen: ScreenSize(geometry), onClose: closeSettings)
-                        .ignoresSafeArea()
+                        // The keyboard makes room for the name that is typed.
+                        .ignoresSafeArea(.container)
                         .background(Color.white.ignoresSafeArea())
                 }
                 .transition(.opacity)
@@ -130,6 +133,11 @@ struct RootView: View {
             Text("Your iPhone could not store it. What you wrote is still here. Check that there is free storage, then try again.")
         }
     }
+
+    /// The bar leaves the screen under the note step and the settings. iOS can still list a bar that is only hidden.
+    private var hasTabBar: Bool { !diary.isEditing && !diary.isWriting && !isSettingsOpen }
+
+    private static let fading = Animation.easeOut(duration: 0.16)
 
     private func pick(_ mood: Mood) {
         guard !diary.isWriting, noteMood == nil else { return }
@@ -205,6 +213,7 @@ struct RootView: View {
     }
 
     private func closeSettings() {
+        dismissKeyboard()
         fade { isSettingsOpen = false }
         announceScreen()
     }
@@ -258,7 +267,7 @@ struct RootView: View {
     }
 
     private func fade(_ change: () -> Void) {
-        if reduceMotion { change() } else { withAnimation(.easeOut(duration: 0.16), change) }
+        if reduceMotion { change() } else { withAnimation(Self.fading, change) }
     }
 
     private func announceScreen() {

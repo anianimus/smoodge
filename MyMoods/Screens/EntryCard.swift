@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// A saved day: its character, phrase and note.
+/// A saved day: its character, name and note.
 struct EntryCard: View {
     let entry: Entry
+    let name: String
     let onAppear: () -> Void
     let onEdit: () -> Void
 
@@ -10,8 +11,9 @@ struct EntryCard: View {
     @State private var progress: CGFloat
     @State private var chrome: Double
 
-    init(entry: Entry, flight: Flight?, onAppear: @escaping () -> Void, onEdit: @escaping () -> Void) {
+    init(entry: Entry, name: String, flight: Flight?, onAppear: @escaping () -> Void, onEdit: @escaping () -> Void) {
         self.entry = entry
+        self.name = name
         self.flight = flight
         self.onAppear = onAppear
         self.onEdit = onEdit
@@ -24,7 +26,7 @@ struct EntryCard: View {
             FlyingHero(mood: entry.mood, flight: flight, progress: progress)
                 .frame(minHeight: 110, maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 0) {
-                TitleText(entry.mood.phrase, .big)
+                TitleText(name, .big)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("saved-phrase")
                     .padding(.top, 14)

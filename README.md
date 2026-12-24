@@ -34,6 +34,10 @@ Turn it on in Settings and choose the time. It comes only on days you have not s
 
 <img src=".github/readme/reminder.png" width="100%" alt="The daily reminder set to 9:00 PM in Settings, and its notification: How was your day? Catch a little piece of today before it goes.">
 
+## Use your own words
+
+“Calm and steady” can be “Slow and cozy”. Give any day another name in Settings, and the days you already saved change too. An empty name brings the first one back.
+
 ## Take your days with you
 
 Export every day, mood and note from Settings whenever you want: as a spreadsheet (CSV), as text to read or print (TXT), or as data for other apps and scripts (JSON).

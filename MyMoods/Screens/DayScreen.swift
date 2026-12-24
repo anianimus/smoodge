@@ -42,15 +42,16 @@ struct DayScreen: View {
                 }
                 ZStack(alignment: .top) {
                     if !isEditing, let entry = diary.entry {
-                        EntryCard(entry: entry, flight: cardFlight, onAppear: onCardAppear) {
+                        EntryCard(entry: entry, name: diary.names[entry.mood], flight: cardFlight,
+                                  onAppear: onCardAppear) {
                             fade { diary.edit() }
                         }
                         .padding(.top, 2)
                         .id(diary.selected)
                         .transition(.opacity)
                     } else {
-                        MoodPicker(start: diary.draft?.mood ?? .normalDay, frames: frames, flyingMood: flyingMood,
-                                   onPick: onPick)
+                        MoodPicker(start: diary.draft?.mood ?? .normalDay, names: diary.names, frames: frames,
+                                   flyingMood: flyingMood, onPick: onPick)
                             .padding(.top, isEditing ? 16 : 0)
                             // Without the tab bar the button is where the note step has its own.
                             .padding(.bottom, isEditing ? 0 : 20)

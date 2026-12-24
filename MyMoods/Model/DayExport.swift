@@ -11,6 +11,7 @@ struct DayExport: Sendable {
     let format: Format
     let entries: [DayKey: Entry]
     let today: DayKey
+    var names = MoodNames()
     var words = DayWords()
 
     var fileName: String { "Smoodge \(today.text).\(format.rawValue)" }
@@ -31,20 +32,25 @@ struct DayExport: Sendable {
     /// One row per day, as RFC 4180 describes it.
     private var table: String {
         let rows = days.map { day, entry in
-            [day.text, entry.mood.phrase, String(entry.mood.rawValue), entry.note.map(quoted) ?? ""]
+            [day.text, cell(entry.mood), String(entry.mood.rawValue), entry.note.map(quoted) ?? ""]
         }
         return ([["date", "mood", "score", "note"]] + rows).map { $0.joined(separator: ",") + "\r\n" }.joined()
     }
 
+    /// The app's phrases are plain words, but the user's own names can hold anything.
+    private func cell(_ mood: Mood) -> String {
+        names.isOwn(mood) ? quoted(names[mood]) : names[mood]
+    }
+
     /// Notes can hold commas, quotes and line breaks. `.literal` also finds a quote that an accent or emoji sign joins.
-    private func quoted(_ note: String) -> String {
-        "\"\(note.replacingOccurrences(of: "\"", with: "\"\"", options: .literal))\""
+    private func quoted(_ text: String) -> String {
+        "\"\(text.replacingOccurrences(of: "\"", with: "\"\"", options: .literal))\""
     }
 
     /// The days as someone would write them down.
     private var diary: String {
         days.map { day, entry in
-            [words.withYear(day), entry.mood.spokenLabel, entry.note].compactMap { $0 }.joined(separator: "\n") + "\n"
+            [words.withYear(day), names.spokenLabel(entry.mood), entry.note].compactMap { $0 }.joined(separator: "\n") + "\n"
         }
         .joined(separator: "\n")
     }
@@ -60,7 +66,7 @@ struct DayExport: Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         return try encoder.encode(days.map { day, entry in
-            Row(date: day, mood: entry.mood.phrase, score: entry.mood.rawValue, note: entry.note)
+            Row(date: day, mood: names[entry.mood], score: entry.mood.rawValue, note: entry.note)
         })
     }
 }

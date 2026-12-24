@@ -45,6 +45,33 @@ final class DiaryTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: url), bytes)
     }
 
+    func testANameIsKeptAfterARelaunchAndLeavesTheEntryAlone() throws {
+        let store = try DiskEntryStore(url: nil)
+        let entry = Entry(mood: .calmAndSteady, note: "Tea")
+        try store.save(entry, on: today)
+        let file = MoodNamesFile(url: try temporaryFolder().appending(path: "names.json"))
+        let today = today
+        let diary = try Diary(store: store, namesFile: file) { today }
+        diary.rename(.calmAndSteady, to: "Slow and cozy")
+        XCTAssertEqual(diary.entry, entry)
+
+        let reopened = try Diary(store: store, namesFile: file) { today }
+        XCTAssertEqual(reopened.names[.calmAndSteady], "Slow and cozy")
+        XCTAssertEqual(reopened.entry, entry)
+        reopened.rename(.calmAndSteady, to: "")
+        XCTAssertEqual(file.read(), MoodNames())
+    }
+
+    func testUnreadableNamesMeanTheAppsPhrases() throws {
+        let file = MoodNamesFile(url: try temporaryFolder().appending(path: "names.json"))
+        XCTAssertNil(file.read())
+        for text in ["not json", "[]", #"{"6":1}"#] {
+            try Data(text.utf8).write(to: file.url)
+            let today = today
+            XCTAssertEqual(try Diary(store: DiskEntryStore(url: nil), namesFile: file) { today }.names, MoodNames(), text)
+        }
+    }
+
     func testLeavingAnEditChangesNothing() throws {
         let store = try DiskEntryStore(url: nil)
         let entry = Entry(mood: .productiveDay, note: "Finished the list")

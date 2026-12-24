@@ -98,7 +98,7 @@ struct NoteScreen: View {
                 .padding(.top, hasKeyboard ? 0 : 8)
             VStack(alignment: .leading, spacing: 4) {
                 Text(words.full(diary.selected, today: diary.today)).type(.when)
-                TitleText(mood.phrase, .phrase)
+                TitleText(diary.names[mood], .phrase)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("note-phrase")
             }

@@ -14,31 +14,42 @@ struct SettingsScreen: View {
     @State private var minute = 0
     @State private var isSaving = false
     @State private var saves = 0
+    @FocusState private var isNaming: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     private let clock = WheelClock()
 
     private var isRefused: Bool { reminder.permission == .refused }
+    private var hasKeyboard: Bool { screen.bottom > 150 }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                reminderCard
-                    .padding(.top, 28)
-                ExportCard(entries: diary.entries, today: diary.today)
-                    .padding(.top, 12)
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    reminderCard
+                        .padding(.top, 28)
+                    NamesCard(diary: diary, isTyping: $isNaming)
+                        .padding(.vertical, 12)
+                        .id("names")
+                    ExportCard(entries: diary.entries, today: diary.today, names: diary.names)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, screen.contentTop)
+                .padding(.bottom, hasKeyboard ? 12 : screen.contentBottom + 8)
+                .frame(maxWidth: .infinity, minHeight: screen.height, alignment: .topLeading)
+                .animation(motion, value: isChoosing)
+                .animation(motion, value: reminder.isOn)
+                .animation(motion, value: isRefused)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, screen.contentTop)
-            .padding(.bottom, screen.contentBottom + 8)
-            .frame(maxWidth: .infinity, minHeight: screen.height, alignment: .topLeading)
-            .animation(motion, value: isChoosing)
-            .animation(motion, value: reminder.isOn)
-            .animation(motion, value: isRefused)
+            .onChange(of: hasKeyboard) { _, isUp in
+                // The whole card stays above the keyboard, with the bar for the next name.
+                if isUp { withAnimation(motion) { reader.scrollTo("names", anchor: .bottom) } }
+            }
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
         .accessibilityAction(.escape, onClose)
         .sensoryFeedback(.success, trigger: saves)
         .onChange(of: isRefused) { isChoosing = false }

@@ -15,40 +15,70 @@ final class MyMoodsUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    /// Looks at once and then often. waitForExistence takes two seconds even for an element that is already there.
+    private func eventually(within seconds: TimeInterval = 5, _ isTrue: () -> Bool) -> Bool {
+        let end = Date.now + seconds
+        while !isTrue() {
+            guard Date.now < end else { return false }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        return true
+    }
+
+    private func appears(_ identifier: String) -> Bool { eventually { element(identifier).exists } }
+    private func disappears(_ identifier: String) -> Bool { eventually { !element(identifier).exists } }
+
     private func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
-        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
-        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: target)
-        wait(for: [hittable], timeout: 5)
+        let isReady = eventually { target.exists && target.isHittable }
+        XCTAssertTrue(isReady, "\(identifier) is missing or covered", file: file, line: line)
         target.tap()
     }
 
     private func expect(_ identifier: String, says text: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
-        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
-        let matches = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: target)
-        wait(for: [matches], timeout: 5)
+        let matches = eventually { target.exists && target.label == text }
+        XCTAssertTrue(matches, target.exists ? "\(identifier) says \(target.label)" : "\(identifier) is missing",
+                      file: file, line: line)
     }
 
     /// Taps a character's color on the bar, unless that one is shown, then chooses it.
     private func choose(_ score: Int, file: StaticString = #filePath, line: UInt = #line) {
         let picker = element("mood-picker")
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The picker is missing", file: file, line: line)
+        XCTAssertTrue(appears("mood-picker"), "The picker is missing", file: file, line: line)
         // "Just a normal day, 5 out of 10"
         let words = (picker.value as? String ?? "").split(separator: " ")
         guard let shown = words.dropLast(3).last.flatMap({ Int($0) }) else {
             return XCTFail("The picker shows no character", file: file, line: line)
         }
-        if score != shown {
-            // The bar has margins of 20, gaps of 4 and one wide color of 68. Its middle is 52 above the picker's end.
-            let narrow = (picker.frame.width - 40 - 68 - 40) / 10
-            let x = 20 + CGFloat(score) * (narrow + 4) + narrow / 2 + (score > shown ? 68 - narrow : 0)
-            picker.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: x, dy: picker.frame.height - 52)).tap()
-            let matches = expectation(for: NSPredicate(format: "value ENDSWITH %@", ", \(score) out of 10"), evaluatedWith: picker)
-            wait(for: [matches], timeout: 5)
-        }
+        if score != shown { tapColor(score, shown: shown, of: picker, margin: 20, file: file, line: line) }
         tap("choose", file: file, line: line)
+    }
+
+    /// Taps a color on the bar at the end of an element.
+    private func tapColor(_ score: Int, shown: Int, of target: XCUIElement, margin: CGFloat,
+                          file: StaticString = #filePath, line: UInt = #line) {
+        // The bar has gaps of 4 and one wide color of 68. Its middle is 52 above the element's end.
+        let narrow = (target.frame.width - 2 * margin - 68 - 40) / 10
+        let x = margin + CGFloat(score) * (narrow + 4) + narrow / 2 + (score > shown ? 68 - narrow : 0)
+        target.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: target.frame.height - 52)).tap()
+        let isShown = eventually { (target.value as? String ?? "").hasSuffix(", \(score) out of 10") }
+        XCTAssertTrue(isShown, "The bar does not show \(score)", file: file, line: line)
+    }
+
+    private func scroll(to identifier: String) {
+        for _ in 0..<5 where !element(identifier).isHittable { app.swipeUp() }
+    }
+
+    /// Taps behind the last letter of a field until the keyboard is up.
+    private func openKeyboard(atTheEndOf identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let end = element(identifier).coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5))
+        // A busy simulator that just started can stop its keyboard before it shows. The field then loses its focus.
+        for _ in 0..<3 {
+            end.tap()
+            if eventually(within: 20, { app.keyboards.firstMatch.exists }) { return }
+        }
+        XCTFail("The keyboard does not open for \(identifier)", file: file, line: line)
     }
 
     private func typeNote(_ text: String) {
@@ -141,7 +171,7 @@ final class MyMoodsUITests: XCTestCase {
         attach("long-note")
         tap("save-day")
         expect("saved-note", says: note)
-        for _ in 0..<5 where !element("edit").isHittable { app.swipeUp() }
+        scroll(to: "edit")
         XCTAssertTrue(element("edit").isHittable, "The card does not scroll to its end")
     }
 
@@ -159,7 +189,7 @@ final class MyMoodsUITests: XCTestCase {
         expect("saved-phrase", says: "Absolute disaster")
         expect("saved-note", says: "Do not want to write about it. Just marking it.")
         XCTAssertTrue(element("day-2026-11-20").isSelected)
-        XCTAssertFalse(element("calendar-title").exists)
+        XCTAssertTrue(disappears("calendar-title"))
         XCTAssertTrue(element("tab-day").isSelected)
     }
 
@@ -169,7 +199,7 @@ final class MyMoodsUITests: XCTestCase {
         tap("day-2026-12-19")
         expect("headline", says: "How was Saturday?")
         tap("tab-calendar")
-        XCTAssertTrue(element("calendar-day-2026-12-21").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("calendar-day-2026-12-21"))
         tap("tab-day")
         expect("headline", says: "How was Saturday?")
         expect("saved-phrase", says: "Best day of my life")
@@ -178,20 +208,20 @@ final class MyMoodsUITests: XCTestCase {
     func testTheTabBarIsAbsentWhileEditingAndOnTheNoteStep() {
         app.launchArguments.append("--demo")
         app.launch()
-        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("tab-day"))
         choose(5)
         expect("note-phrase", says: "Just a normal day")
-        XCTAssertTrue(element("tab-day").waitForNonExistence(timeout: 5))
-        XCTAssertFalse(element("tab-calendar").exists)
+        XCTAssertTrue(disappears("tab-day"))
+        XCTAssertTrue(disappears("tab-calendar"))
         tap("save-day")
         expect("saved-phrase", says: "Just a normal day")
-        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("tab-day"))
         tap("edit")
-        XCTAssertTrue(element("cancel-edit").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("tab-day").waitForNonExistence(timeout: 5))
-        XCTAssertFalse(element("open-settings").exists)
+        XCTAssertTrue(appears("cancel-edit"))
+        XCTAssertTrue(disappears("tab-day"))
+        XCTAssertTrue(disappears("open-settings"))
         tap("cancel-edit")
-        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("tab-day"))
     }
 
     func testASavedReminderKeepsItsTimeAfterRelaunch() {
@@ -200,7 +230,7 @@ final class MyMoodsUITests: XCTestCase {
         tap("open-settings")
         expect("reminder-switch", is: "0")
         XCTAssertFalse(element("reminder-time").exists)
-        XCTAssertFalse(element("tab-day").exists)
+        XCTAssertTrue(disappears("tab-day"))
         tap("reminder-switch")
         expect("reminder-switch", is: "1")
         chooseNext("reminder-hour")
@@ -210,10 +240,10 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("reminder-time").exists, "Nothing is saved yet")
         tap("save-reminder")
         expect("reminder-time", is: "22:05")
-        XCTAssertTrue(element("reminder-hour").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(disappears("reminder-hour"))
         XCTAssertTrue(element("settings-title").exists, "Saving stays in the settings")
         tap("close-settings")
-        XCTAssertTrue(element("tab-day").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("tab-day"))
         tap("open-settings")
         expect("reminder-switch", is: "1")
         expect("reminder-time", is: "22:05")
@@ -226,7 +256,7 @@ final class MyMoodsUITests: XCTestCase {
         expect("reminder-time", is: "22:05")
         tap("reminder-switch")
         expect("reminder-switch", is: "0")
-        XCTAssertTrue(element("reminder-time").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(disappears("reminder-time"))
     }
 
     func testATimeThatIsNotSavedDoesNotCount() {
@@ -260,6 +290,66 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("reminder-time").exists)
     }
 
+    func testADayCanHaveAnotherName() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("open-settings")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        attach("names")
+        tapColor(6, shown: 5, of: element("names-bar"), margin: 0)
+        expect("day-name", is: "Calm and steady")
+        XCTAssertFalse(element("original-name").exists)
+        openKeyboard(atTheEndOf: "day-name")
+        element("day-name").typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 15) + "Slow and cozy")
+        expect("names-bar", is: "Slow and cozy, 6 out of 10")
+        expect("original-name", says: "Use “Calm and steady” again")
+        attach("names-typing")
+        XCTAssertTrue(element("day-name").isHittable, "The keyboard hides the name")
+        XCTAssertTrue(element("names-bar").isHittable, "The keyboard hides the bar")
+        element("day-name").typeText("\n")
+        XCTAssertTrue(eventually { !app.keyboards.firstMatch.exists })
+        expect("day-name", is: "Slow and cozy")
+        attach("names-renamed")
+        // The keyboard moved the page up.
+        app.swipeDown()
+        tap("close-settings")
+        tap("day-2026-12-18")
+        expect("saved-phrase", says: "Slow and cozy")
+        XCTAssertTrue(element("day-2026-12-18").label.contains("Slow and cozy"))
+
+        app.terminate()
+        app.launch()
+        tap("day-2026-12-18")
+        expect("saved-phrase", says: "Slow and cozy")
+        tap("open-settings")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        tapColor(6, shown: 5, of: element("names-bar"), margin: 0)
+        expect("day-name", is: "Slow and cozy")
+        tap("original-name")
+        expect("day-name", is: "Calm and steady")
+        tap("close-settings")
+        expect("saved-phrase", says: "Calm and steady")
+    }
+
+    func testSwipesOnTheCharacterInSettings() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("open-settings")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        // The character is right above its name.
+        let character = element("day-name").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+            .withOffset(CGVector(dx: 0, dy: -80))
+        character.press(forDuration: 0.05, thenDragTo: character.withOffset(CGVector(dx: -120, dy: 0)))
+        expect("names-bar", is: "Calm and steady, 6 out of 10")
+        character.press(forDuration: 0.05, thenDragTo: character.withOffset(CGVector(dx: 120, dy: 0)))
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        let top = element("settings-title").frame.minY
+        character.press(forDuration: 0.05, thenDragTo: character.withOffset(CGVector(dx: 0, dy: -200)))
+        let scrolls = eventually { element("settings-title").frame.minY < top - 50 }
+        XCTAssertTrue(scrolls, "The character keeps the page from scrolling")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+    }
+
     func testDaysCanBeExportedOnceOneIsSaved() {
         app.launch()
         tap("open-settings")
@@ -271,6 +361,7 @@ final class MyMoodsUITests: XCTestCase {
         expect("saved-phrase", says: "Really good day")
         tap("open-settings")
         expect("export-summary", says: "One file with every day, mood and note.")
+        scroll(to: "export")
         XCTAssertTrue(element("export-csv").isSelected)
         tap("export-json")
         expect("export-purpose", says: "For other apps and scripts.")
@@ -283,25 +374,26 @@ final class MyMoodsUITests: XCTestCase {
         app.launchArguments.append("--demo")
         app.launch()
         tap("open-settings")
+        scroll(to: "export")
         tap("export-json")
         // What iOS calls the share sheet.
         XCTAssertFalse(element("ActivityListView").exists)
         tap("export")
-        XCTAssertTrue(element("ActivityListView").waitForExistence(timeout: 15), "The share sheet did not open")
+        XCTAssertTrue(eventually(within: 15) { element("ActivityListView").exists }, "The share sheet did not open")
         attach("share-sheet")
     }
 
     private func expect(_ identifier: String, is value: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
-        XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
-        let matches = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: target)
-        wait(for: [matches], timeout: 5)
+        let matches = eventually { target.exists && target.value as? String == value }
+        XCTAssertTrue(matches, target.exists ? "\(identifier) is \(target.value ?? "empty")" : "\(identifier) is missing",
+                      file: file, line: line)
     }
 
     /// Taps the row under the chosen one.
     private func chooseNext(_ column: String) {
         let target = element(column)
-        XCTAssertTrue(target.waitForExistence(timeout: 5))
+        XCTAssertTrue(appears(column))
         // Lets the wheel finish opening.
         Thread.sleep(forTimeInterval: 1)
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
@@ -326,13 +418,14 @@ final class MyMoodsUITests: XCTestCase {
         func point(_ x: CGFloat) -> XCUICoordinate {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width * x, dy: row))
         }
-        for _ in 0..<12 where !(older.exists && older.isHittable) {
+        // A chip can exist while it is still left of the screen. Asking whether that one is hittable fails the test.
+        for _ in 0..<12 where !(older.exists && older.frame.minX > 0) {
             point(0.2).press(forDuration: 0.05, thenDragTo: point(0.8))
         }
         tap("day-2026-12-03")
         expect("headline", says: "How was 3 December?")
         tap("edit")
-        XCTAssertTrue(element("cancel-edit").waitForExistence(timeout: 5))
+        XCTAssertTrue(appears("cancel-edit"))
         attach("edit-older")
     }
 

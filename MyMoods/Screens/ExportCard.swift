@@ -5,6 +5,7 @@ import UIKit
 struct ExportCard: View {
     let entries: [DayKey: Entry]
     let today: DayKey
+    let names: MoodNames
 
     @State private var format = DayExport.Format.csv
     @State private var file: ExportedFile?
@@ -52,7 +53,8 @@ struct ExportCard: View {
 
     private func export() {
         do {
-            file = ExportedFile(url: try ExportFolder().write(DayExport(format: format, entries: entries, today: today)))
+            let export = DayExport(format: format, entries: entries, today: today, names: names)
+            file = ExportedFile(url: try ExportFolder().write(export))
         } catch {
             exportFailed = true
         }

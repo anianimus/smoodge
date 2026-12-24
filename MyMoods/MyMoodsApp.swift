@@ -39,6 +39,7 @@ struct OpenedDiary {
             let diary = try Diary(
                 store: store,
                 unsaved: options.inMemory ? nil : UnsavedDraft(url: folder.appending(path: "\(options.storeName)-draft.json")),
+                namesFile: options.inMemory ? nil : MoodNamesFile(url: folder.appending(path: "\(options.storeName)-names.json")),
                 currentDay: currentDay
             )
             self.diary = diary

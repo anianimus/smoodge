@@ -7,6 +7,7 @@ enum Mood: Int, CaseIterable, Identifiable, Codable, Sendable {
 
     var id: Int { rawValue }
 
+    /// The app's name for the day. `MoodNames` has the one to show.
     var phrase: String {
         switch self {
         case .absoluteDisaster: "Absolute disaster"
@@ -40,8 +41,6 @@ enum Mood: Int, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     var color: Color { Color(hex: hex) }
-
-    var spokenLabel: String { "\(phrase), \(rawValue) out of 10" }
 
     /// The mood closest to a place on the scale, which may lie between two moods or past the ends.
     static func nearest(to position: CGFloat) -> Mood {

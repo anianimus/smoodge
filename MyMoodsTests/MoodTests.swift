@@ -13,7 +13,6 @@ final class MoodTests: XCTestCase {
         XCTAssertEqual(Mood.allCases.map(\.rawValue), Array(0...10))
         XCTAssertEqual(Mood.allCases.map(\.phrase), expected.map(\.0))
         XCTAssertEqual(Mood.allCases.map(\.hex), expected.map(\.1))
-        XCTAssertEqual(Mood.productiveDay.spokenLabel, "Productive day, 7 out of 10")
     }
 
     func testEveryMoodHasItsOwnSilhouette() {

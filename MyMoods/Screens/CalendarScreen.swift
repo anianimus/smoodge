@@ -144,7 +144,7 @@ private struct MonthPages: View {
         if let day, day >= oldest, day <= diary.today {
             GeometryReader { geometry in
                 DayChip(day: day, entry: diary.entries[day], isBlack: day == diary.today, today: diary.today,
-                        words: words, column: column) { onSelect(day, geometry.frame(in: .global)) }
+                        words: words, names: diary.names, column: column) { onSelect(day, geometry.frame(in: .global)) }
                     .accessibilityIdentifier("calendar-day-\(day.text)")
             }
             .opacity(day == flyingDay ? 0 : 1)
