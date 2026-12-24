@@ -21,16 +21,21 @@ final class Diary {
     private(set) var isEditing = false
     /// True on the note step.
     private(set) var isWriting = false
+    private(set) var names: MoodNames
     var saveFailed = false
 
     @ObservationIgnored private let store: any EntryStore
     @ObservationIgnored private let unsaved: UnsavedDraft?
+    @ObservationIgnored private let namesFile: MoodNamesFile?
     @ObservationIgnored private let currentDay: () -> DayKey
 
-    init(store: any EntryStore, unsaved: UnsavedDraft? = nil, currentDay: @escaping () -> DayKey) throws {
+    init(store: any EntryStore, unsaved: UnsavedDraft? = nil, namesFile: MoodNamesFile? = nil,
+         currentDay: @escaping () -> DayKey) throws {
         self.store = store
         self.unsaved = unsaved
+        self.namesFile = namesFile
         self.currentDay = currentDay
+        names = namesFile?.read() ?? MoodNames()
         entries = try store.load()
         let day = currentDay()
         today = day
@@ -108,6 +113,15 @@ final class Diary {
         dropDraft()
         if selected > today { selected = today }
         return true
+    }
+
+    /// Gives a mood another name on every screen and in the export. Entries keep only the mood, so saved days follow.
+    func rename(_ mood: Mood, to text: String) {
+        var renamed = names
+        renamed.rename(mood, to: text)
+        guard renamed != names else { return }
+        names = renamed
+        namesFile?.write(names)
     }
 
     /// Catches up with the calendar, for example after midnight. A draft stays on the day it was started for.

@@ -39,16 +39,22 @@ final class MyMoodsUITests: XCTestCase {
         guard let shown = words.dropLast(3).last.flatMap({ Int($0) }) else {
             return XCTFail("The picker shows no character", file: file, line: line)
         }
-        if score != shown {
-            // The bar has margins of 20, gaps of 4 and one wide color of 68. Its middle is 52 above the picker's end.
-            let narrow = (picker.frame.width - 40 - 68 - 40) / 10
-            let x = 20 + CGFloat(score) * (narrow + 4) + narrow / 2 + (score > shown ? 68 - narrow : 0)
-            picker.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: x, dy: picker.frame.height - 52)).tap()
-            let matches = expectation(for: NSPredicate(format: "value ENDSWITH %@", ", \(score) out of 10"), evaluatedWith: picker)
-            wait(for: [matches], timeout: 5)
-        }
+        if score != shown { tapColor(score, shown: shown, of: picker, margin: 20) }
         tap("choose", file: file, line: line)
+    }
+
+    /// Taps a color on the bar at the end of an element.
+    private func tapColor(_ score: Int, shown: Int, of target: XCUIElement, margin: CGFloat) {
+        // The bar has gaps of 4 and one wide color of 68. Its middle is 52 above the element's end.
+        let narrow = (target.frame.width - 2 * margin - 68 - 40) / 10
+        let x = margin + CGFloat(score) * (narrow + 4) + narrow / 2 + (score > shown ? 68 - narrow : 0)
+        target.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: target.frame.height - 52)).tap()
+        let matches = expectation(for: NSPredicate(format: "value ENDSWITH %@", ", \(score) out of 10"), evaluatedWith: target)
+        wait(for: [matches], timeout: 5)
+    }
+
+    private func scroll(to identifier: String) {
+        for _ in 0..<5 where !element(identifier).isHittable { app.swipeUp() }
     }
 
     private func typeNote(_ text: String) {
@@ -141,7 +147,7 @@ final class MyMoodsUITests: XCTestCase {
         attach("long-note")
         tap("save-day")
         expect("saved-note", says: note)
-        for _ in 0..<5 where !element("edit").isHittable { app.swipeUp() }
+        scroll(to: "edit")
         XCTAssertTrue(element("edit").isHittable, "The card does not scroll to its end")
     }
 
@@ -260,6 +266,49 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertFalse(element("reminder-time").exists)
     }
 
+    func testADayCanHaveAnotherName() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("open-settings")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        attach("names")
+        tapColor(6, shown: 5, of: element("names-bar"), margin: 0)
+        expect("day-name", is: "Calm and steady")
+        XCTAssertFalse(element("original-name").exists)
+        // Behind the last letter.
+        element("day-name").coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        element("day-name").typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 15) + "Slow and cozy")
+        expect("names-bar", is: "Slow and cozy, 6 out of 10")
+        expect("original-name", says: "Use “Calm and steady” again")
+        attach("names-typing")
+        XCTAssertTrue(element("day-name").isHittable, "The keyboard hides the name")
+        XCTAssertTrue(element("names-bar").isHittable, "The keyboard hides the bar")
+        element("day-name").typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        expect("day-name", is: "Slow and cozy")
+        attach("names-renamed")
+        // The keyboard moved the page up.
+        app.swipeDown()
+        tap("close-settings")
+        tap("day-2026-12-18")
+        expect("saved-phrase", says: "Slow and cozy")
+        XCTAssertTrue(element("day-2026-12-18").label.contains("Slow and cozy"))
+
+        app.terminate()
+        app.launch()
+        tap("day-2026-12-18")
+        expect("saved-phrase", says: "Slow and cozy")
+        tap("open-settings")
+        expect("names-bar", is: "Just a normal day, 5 out of 10")
+        tapColor(6, shown: 5, of: element("names-bar"), margin: 0)
+        expect("day-name", is: "Slow and cozy")
+        tap("original-name")
+        expect("day-name", is: "Calm and steady")
+        tap("close-settings")
+        expect("saved-phrase", says: "Calm and steady")
+    }
+
     func testDaysCanBeExportedOnceOneIsSaved() {
         app.launch()
         tap("open-settings")
@@ -271,6 +320,7 @@ final class MyMoodsUITests: XCTestCase {
         expect("saved-phrase", says: "Really good day")
         tap("open-settings")
         expect("export-summary", says: "One file with every day, mood and note.")
+        scroll(to: "export")
         XCTAssertTrue(element("export-csv").isSelected)
         tap("export-json")
         expect("export-purpose", says: "For other apps and scripts.")
@@ -283,6 +333,7 @@ final class MyMoodsUITests: XCTestCase {
         app.launchArguments.append("--demo")
         app.launch()
         tap("open-settings")
+        scroll(to: "export")
         tap("export-json")
         // What iOS calls the share sheet.
         XCTAssertFalse(element("ActivityListView").exists)

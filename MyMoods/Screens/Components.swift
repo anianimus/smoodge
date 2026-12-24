@@ -132,6 +132,24 @@ struct Check: View {
     }
 }
 
+/// Marks text that can be changed.
+struct Pencil: View {
+    var body: some View {
+        Path { path in
+            path.move(4.5, 17.5)
+            path.line(5.3, 13.9)
+            path.line(14.3, 4.9)
+            path.curve(15.1, 4.1, 16.3, 4.1, 17.1, 4.9)
+            path.curve(17.9, 5.7, 17.9, 6.9, 17.1, 7.7)
+            path.line(8.1, 16.7)
+            path.closeSubpath()
+        }
+        .stroke(.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The two controls of the settings.
 struct SlidersIcon: View {
     var body: some View {

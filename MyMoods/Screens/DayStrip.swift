@@ -12,7 +12,7 @@ struct DayStrip: View {
                 LazyHStack(spacing: 6) {
                     ForEach(diary.days, id: \.self) { day in
                         DayChip(day: day, entry: diary.entries[day], isBlack: day == diary.selected,
-                                today: diary.today, words: words) { onSelect(day) }
+                                today: diary.today, words: words, names: diary.names) { onSelect(day) }
                             .accessibilityAddTraits(day == diary.selected ? .isSelected : [])
                             .accessibilityIdentifier("day-\(day.text)")
                     }

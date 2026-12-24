@@ -98,7 +98,8 @@ struct RootView: View {
             if isSettingsOpen {
                 GeometryReader { geometry in
                     SettingsScreen(diary: diary, reminder: reminder, screen: ScreenSize(geometry), onClose: closeSettings)
-                        .ignoresSafeArea()
+                        // The keyboard makes room for the name that is typed.
+                        .ignoresSafeArea(.container)
                         .background(Color.white.ignoresSafeArea())
                 }
                 .transition(.opacity)
@@ -205,6 +206,7 @@ struct RootView: View {
     }
 
     private func closeSettings() {
+        dismissKeyboard()
         fade { isSettingsOpen = false }
         announceScreen()
     }

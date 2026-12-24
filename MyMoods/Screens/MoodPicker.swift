@@ -2,6 +2,7 @@ import SwiftUI
 
 /// All eleven characters, one at a time from worst to best. Swipe through them or slide along the color bar.
 struct MoodPicker: View {
+    let names: MoodNames
     let frames: StageFrames
     let flyingMood: Mood?
     let onPick: (Mood) -> Void
@@ -11,7 +12,8 @@ struct MoodPicker: View {
     @GestureState(resetTransaction: Transaction(animation: Flight.animation)) private var pull: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(start: Mood, frames: StageFrames, flyingMood: Mood?, onPick: @escaping (Mood) -> Void) {
+    init(start: Mood, names: MoodNames, frames: StageFrames, flyingMood: Mood?, onPick: @escaping (Mood) -> Void) {
+        self.names = names
         self.frames = frames
         self.flyingMood = flyingMood
         self.onPick = onPick
@@ -29,22 +31,13 @@ struct MoodPicker: View {
                 name
                     .padding(.top, 8)
                     .padding(.horizontal, 20)
-                bar
+                ColorBar(mood: mood, position: position, onSlide: show)
                     .padding(.top, 20)
                     .padding(.horizontal, 20)
-                HStack {
-                    Text("Harder")
-                    Spacer()
-                    Text("Better")
-                }
-                .type(.barEnd)
-                .foregroundStyle(Color.soft)
-                .padding(.top, 6)
-                .padding(.horizontal, 24)
             }
             .accessibilityElement()
             .accessibilityLabel("How the day was")
-            .accessibilityValue(shown.spokenLabel)
+            .accessibilityValue(names.spokenLabel(shown))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: show(.nearest(to: CGFloat(mood.rawValue + 1)))
@@ -101,54 +94,18 @@ struct MoodPicker: View {
             .onTapGesture { mood == shown ? onPick(mood) : show(mood) }
     }
 
-    /// Every phrase is laid out, so the bar stays in place when one of them needs more lines.
+    /// Every name is laid out, so the bar stays in place when one of them needs more lines.
     private var name: some View {
         ZStack {
             ForEach(Mood.allCases) { mood in
-                TitleText(mood.phrase, .big, centered: true).opacity(mood == shown ? 1 : 0)
+                TitleText(names[mood], .big, centered: true).opacity(mood == shown ? 1 : 0)
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private var bar: some View {
-        GeometryReader { geometry in
-            let bar = MoodBar(width: geometry.size.width)
-            Moving(position: position) { position in
-                HStack(spacing: MoodBar.gap) {
-                    ForEach(Mood.allCases) { mood in
-                        mood.color
-                            .overlay {
-                                FaceView(mood: mood)
-                                    .frame(width: 34, height: 34)
-                                    .opacity(1 - 2 * abs(CGFloat(mood.rawValue) - position))
-                            }
-                            .clipShape(Capsule(style: .circular))
-                            .frame(width: bar.width(of: mood, at: position))
-                    }
-                }
-            }
-            .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 0).onChanged { show(bar.mood(at: $0.location.x, shown: mood)) })
-        }
-        .frame(height: 56)
     }
 
     private func show(_ next: Mood) {
         guard next != mood else { return }
         withAnimation(reduceMotion ? nil : Flight.animation) { mood = next }
     }
-}
-
-/// Draws its content again for every step of an animated move.
-private struct Moving<Content: View>: View, Animatable {
-    var position: CGFloat
-    @ViewBuilder let content: (CGFloat) -> Content
-
-    nonisolated var animatableData: CGFloat {
-        get { position }
-        set { position = newValue }
-    }
-
-    var body: some View { content(position) }
 }

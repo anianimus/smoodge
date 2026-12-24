@@ -7,6 +7,7 @@ struct DayChip: View {
     let isBlack: Bool
     let today: DayKey
     let words: DayWords
+    let names: MoodNames
     /// The width in the calendar, where the column already tells the weekday.
     var column: CGFloat?
     let action: () -> Void
@@ -43,7 +44,7 @@ struct DayChip: View {
             .contentShape(.capsule)
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel("\(words.full(day, today: today)), \(entry?.mood.spokenLabel ?? "not logged")")
+        .accessibilityLabel("\(words.full(day, today: today)), \((entry?.mood).map(names.spokenLabel) ?? "not logged")")
     }
 
     private var background: Color {

@@ -8,8 +8,9 @@ final class DayExportTests: XCTestCase {
         DayKey("2025-01-03")!: Entry(mood: .absoluteDisaster, note: nil),
     ]
 
-    private func export(_ format: DayExport.Format, _ entries: [DayKey: Entry]? = nil) -> DayExport {
-        DayExport(format: format, entries: entries ?? self.entries, today: today,
+    private func export(_ format: DayExport.Format, _ entries: [DayKey: Entry]? = nil,
+                        names: MoodNames = MoodNames()) -> DayExport {
+        DayExport(format: format, entries: entries ?? self.entries, today: today, names: names,
                   words: DayWords(locale: Locale(identifier: "en_GB")))
     }
 
@@ -31,6 +32,17 @@ final class DayExportTests: XCTestCase {
         let note = "\"\u{301}, next\r\nline"
         XCTAssertTrue(try text(export(.csv, [today: Entry(mood: .normalDay, note: note)]))
             .utf8.elementsEqual("\u{FEFF}date,mood,score,note\r\n2026-12-21,Just a normal day,5,\"\"\"\u{301}, next\r\nline\"\r\n".utf8))
+    }
+
+    func testDaysHaveTheNamesTheUserGaveThem() throws {
+        var names = MoodNames()
+        names.rename(.reallyGoodDay, to: "Good, \"really\"")
+        let day = [today: Entry(mood: .reallyGoodDay, note: nil)]
+        XCTAssertEqual(try text(export(.csv, day, names: names)),
+                       "\u{FEFF}date,mood,score,note\r\n2026-12-21,\"Good, \"\"really\"\"\",8,\r\n")
+        XCTAssertEqual(try text(export(.txt, day, names: names)),
+                       "\u{FEFF}Monday, 21 December 2026\nGood, \"really\", 8 out of 10\n")
+        XCTAssertTrue(try text(export(.json, day, names: names)).contains(#""mood" : "Good, \"really\"""#))
     }
 
     func testTheTextReadsLikeADiary() throws {
