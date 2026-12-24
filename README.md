@@ -1,4 +1,4 @@
-<a href="https://anianimus.github.io/my-moods/"><img src=".github/readme/hero.svg" width="100%" alt="How was your day? A row of colors and one character after another, from Absolute disaster to Best day of my life."></a>
+<a href="https://anianimus.github.io/smoodge/"><img src=".github/readme/hero.svg" width="100%" alt="How was your day? A row of colors and one character after another, from Absolute disaster to Best day of my life."></a>
 
 # Smoodge
 
@@ -6,7 +6,7 @@
 
 Smoodge is a small iPhone app. Once a day, pick the character that fits your day and add a note if you like. It’s free, and your answers stay on your iPhone.
 
-[Website](https://anianimus.github.io/my-moods/) · [Privacy policy](https://anianimus.github.io/my-moods/privacy.html) · Coming soon to the App Store
+[Website](https://anianimus.github.io/smoodge/) · [Privacy policy](https://anianimus.github.io/smoodge/privacy.html) · Coming soon to the App Store
 
 ## How it works
 
@@ -85,7 +85,7 @@ Use `--demo` with `--in-memory` or `--store`, because it writes its entries to t
 
 ### Website
 
-`website/` is the app's website: plain files with no build step, no cookies and no requests to other servers. Open `website/index.html` in a browser to see it. Every change to it on `main` goes to [anianimus.github.io/my-moods](https://anianimus.github.io/my-moods/) through `.github/workflows/website.yml`.
+`website/` is the app's website: plain files with no build step, no cookies and no requests to other servers. Open `website/index.html` in a browser to see it. Every change to it on `main` goes to [anianimus.github.io/smoodge](https://anianimus.github.io/smoodge/) through `.github/workflows/website.yml`.
 
 - Once the app is in the App Store, set `APP_STORE_URL` in `website/script.js`. Until then the page says that the app is coming soon.
 - After a change to the characters, phrases or colors, run `python3 tools/website-characters.py`.
