@@ -279,6 +279,18 @@ final class MyMoodsUITests: XCTestCase {
         XCTAssertTrue(element("export").isHittable)
     }
 
+    func testExportOpensTheShareSheet() {
+        app.launchArguments.append("--demo")
+        app.launch()
+        tap("open-settings")
+        tap("export-json")
+        // What iOS calls the share sheet.
+        XCTAssertFalse(element("ActivityListView").exists)
+        tap("export")
+        XCTAssertTrue(element("ActivityListView").waitForExistence(timeout: 15), "The share sheet did not open")
+        attach("share-sheet")
+    }
+
     private func expect(_ identifier: String, is value: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
         XCTAssertTrue(target.waitForExistence(timeout: 5), "\(identifier) is missing", file: file, line: line)
