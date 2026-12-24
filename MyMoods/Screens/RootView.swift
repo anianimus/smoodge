@@ -97,7 +97,7 @@ struct RootView: View {
 
             if isSettingsOpen {
                 GeometryReader { geometry in
-                    SettingsScreen(reminder: reminder, screen: ScreenSize(geometry), onClose: closeSettings)
+                    SettingsScreen(diary: diary, reminder: reminder, screen: ScreenSize(geometry), onClose: closeSettings)
                         .ignoresSafeArea()
                         .background(Color.white.ignoresSafeArea())
                 }

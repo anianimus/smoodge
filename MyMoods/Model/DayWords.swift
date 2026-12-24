@@ -31,6 +31,11 @@ struct DayWords {
         }
     }
 
+    /// "Monday, 21 December 2026", for text that is read in any year.
+    func withYear(_ day: DayKey) -> String {
+        format(day) { $0.weekday(.wide).day().month(.wide).year() }
+    }
+
     func shortWeekday(_ day: DayKey) -> String {
         format(day) { $0.weekday(.abbreviated) }
     }

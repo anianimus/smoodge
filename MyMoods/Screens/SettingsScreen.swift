@@ -3,6 +3,7 @@ import UIKit
 
 /// One card per setting. The daily reminder's card unfolds to choose a time and folds up once that is saved.
 struct SettingsScreen: View {
+    let diary: Diary
     let reminder: Reminder
     let screen: ScreenSize
     let onClose: () -> Void
@@ -25,6 +26,8 @@ struct SettingsScreen: View {
                 header
                 reminderCard
                     .padding(.top, 28)
+                ExportCard(entries: diary.entries, today: diary.today)
+                    .padding(.top, 12)
             }
             .padding(.horizontal, 20)
             .padding(.top, screen.contentTop)
@@ -72,13 +75,7 @@ struct SettingsScreen: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.quiet)
-        // Whatever fades out stays inside the card while that folds.
-        .clipShape(.rect(cornerRadius: 28, style: .circular))
+        .settingsCard()
     }
 
     private var reminderRow: some View {
@@ -156,6 +153,19 @@ struct SettingsScreen: View {
             .accessibilityIdentifier("open-iphone-settings")
         }
         .padding(.top, 4)
+    }
+}
+
+extension View {
+    /// The quiet block around one setting.
+    func settingsCard() -> some View {
+        padding(.horizontal, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.quiet)
+            // Whatever fades out stays inside the card while that folds.
+            .clipShape(.rect(cornerRadius: 28, style: .circular))
     }
 }
 
