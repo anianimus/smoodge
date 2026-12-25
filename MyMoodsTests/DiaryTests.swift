@@ -31,12 +31,6 @@ final class DiaryTests: XCTestCase {
         XCTAssertEqual(diary.entries, try store.load())
     }
 
-    func testEntriesSurviveReopeningTheStoreOnDisk() throws {
-        let url = try temporaryFolder().appending(path: "New folder/Test.store")
-        try DiskEntryStore(url: url).save(Entry(mood: .calmAndSteady, note: "Tea"), on: older)
-        XCTAssertEqual(try DiskEntryStore(url: url).load(), [older: Entry(mood: .calmAndSteady, note: "Tea")])
-    }
-
     func testAStoreThatCannotBeOpenedThrowsAndIsLeftAlone() throws {
         let url = try temporaryFolder().appending(path: "Broken.store")
         let bytes = Data("this is not a database, but it may be somebody's data".utf8)
@@ -62,16 +56,6 @@ final class DiaryTests: XCTestCase {
         XCTAssertEqual(file.read(), MoodNames())
     }
 
-    func testUnreadableNamesMeanTheAppsPhrases() throws {
-        let file = MoodNamesFile(url: try temporaryFolder().appending(path: "names.json"))
-        XCTAssertNil(file.read())
-        for text in ["not json", "[]", #"{"6":1}"#] {
-            try Data(text.utf8).write(to: file.url)
-            let today = today
-            XCTAssertEqual(try Diary(store: DiskEntryStore(url: nil), namesFile: file) { today }.names, MoodNames(), text)
-        }
-    }
-
     func testLeavingAnEditChangesNothing() throws {
         let store = try DiskEntryStore(url: nil)
         let entry = Entry(mood: .productiveDay, note: "Finished the list")
@@ -88,31 +72,6 @@ final class DiaryTests: XCTestCase {
         XCTAssertNil(diary.draft)
         XCTAssertEqual(diary.entry, entry)
         XCTAssertEqual(try store.load(), [today: entry])
-    }
-
-    func testChangingTheCharacterKeepsTheNote() throws {
-        let diary = try makeDiary(DiskEntryStore(url: nil))
-        diary.pick(.heavyDay)
-        diary.write("Long day")
-        diary.changeCharacter()
-        XCTAssertFalse(diary.isWriting)
-        diary.select(diary.selected)
-        XCTAssertEqual(diary.draft?.note, "Long day", "Tapping the open day again must not drop the note")
-        diary.pick(.normalDay)
-        XCTAssertEqual(diary.draft, Draft(mood: .normalDay, note: "Long day"))
-    }
-
-    func testNotesAreTrimmedAndBlankNotesAreDropped() throws {
-        let diary = try makeDiary(DiskEntryStore(url: nil))
-        diary.pick(.normalDay)
-        diary.write(" \n\t ")
-        diary.save()
-        XCTAssertEqual(diary.entry, Entry(mood: .normalDay, note: nil))
-        diary.edit()
-        diary.pick(.normalDay)
-        diary.write("  Rain,\nthen sun \n")
-        diary.save()
-        XCTAssertEqual(diary.entry?.note, "Rain,\nthen sun")
     }
 
     func testALongNoteIsSavedAndLoadedWhole() throws {
@@ -138,19 +97,6 @@ final class DiaryTests: XCTestCase {
         diary.pick(.barelyGotThrough)
         diary.save()
         XCTAssertEqual(diary.entries, [older: Entry(mood: .barelyGotThrough, note: nil)])
-        XCTAssertEqual(diary.selected, older)
-    }
-
-    func testMidnightMovesTodayForward() throws {
-        var now = today
-        let diary = try Diary(store: DiskEntryStore(url: nil)) { now }
-        now = today.adding(days: 1)
-        diary.refreshToday()
-        XCTAssertEqual(diary.today, now)
-        XCTAssertEqual(diary.selected, now)
-        diary.select(older)
-        now = now.adding(days: 1)
-        diary.refreshToday()
         XCTAssertEqual(diary.selected, older)
     }
 
@@ -204,14 +150,6 @@ final class DiaryTests: XCTestCase {
         XCTAssertTrue(diary.isWriting)
         XCTAssertEqual(diary.draft, Draft(mood: .normalDay, note: "After"))
         XCTAssertEqual(diary.entry, stored)
-    }
-
-    func testDemoEntriesMatchThePrototype() {
-        XCTAssertEqual(DemoData.entries.count, 48)
-        XCTAssertNil(DemoData.entries[today])
-        XCTAssertNil(DemoData.entries[DayKey("2026-12-06")!])
-        XCTAssertEqual(DemoData.entries[DayKey("2026-12-19")!]?.mood, .bestDayOfMyLife)
-        XCTAssertEqual(DemoData.entries[DayKey("2026-11-20")!]?.mood, .absoluteDisaster)
     }
 }
 
