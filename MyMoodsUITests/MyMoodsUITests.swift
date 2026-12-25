@@ -16,7 +16,8 @@ final class MyMoodsUITests: XCTestCase {
         expect("headline", says: "How was today?")
         chooseTheBestDay()
         expect("note-phrase", says: "Best day of my life")
-        typeNote("Fixed the kitchen light")
+        tap("note")
+        element("note").typeText("Fixed the kitchen light")
         tap("save-day")
         expect("saved-phrase", says: "Best day of my life")
         expect("saved-note", says: "Fixed the kitchen light")
@@ -34,7 +35,7 @@ final class MyMoodsUITests: XCTestCase {
         tap("choose")
         tap("save-day")
         expect("saved-phrase", says: "Just a normal day")
-        tap("edit")
+        openEditor()
         chooseTheBestDay()
         tap("save-day")
         expect("saved-phrase", says: "Best day of my life")
@@ -111,10 +112,14 @@ final class MyMoodsUITests: XCTestCase {
         tap("choose", file: file, line: line)
     }
 
-    private func typeNote(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap("note", file: file, line: line)
-        // A simulator that just started can drop its first keyboard, and the note then loses its focus.
-        if !eventually({ app.keyboards.firstMatch.exists }) { tap("note", file: file, line: line) }
-        element("note").typeText(text)
+    /// Taps Edit until the editor opens. The app ignores taps while a character still flies to its saved card.
+    private func openEditor(file: StaticString = #filePath, line: UInt = #line) {
+        let edit = element("edit")
+        let isOpen = eventually {
+            if element("cancel-edit").exists { return true }
+            if edit.exists, edit.isHittable { edit.tap() }
+            return false
+        }
+        XCTAssertTrue(isOpen, "Edit does not open the editor", file: file, line: line)
     }
 }
