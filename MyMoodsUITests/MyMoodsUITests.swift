@@ -16,9 +16,8 @@ final class MyMoodsUITests: XCTestCase {
         expect("headline", says: "How was today?")
         chooseTheBestDay()
         expect("note-phrase", says: "Best day of my life")
-        tap("note")
-        element("note").typeText("Fixed the kitchen light")
-        tap("save-day")
+        typeNote("Fixed the kitchen light")
+        saveDay()
         expect("saved-phrase", says: "Best day of my life")
         expect("saved-note", says: "Fixed the kitchen light")
 
@@ -33,11 +32,11 @@ final class MyMoodsUITests: XCTestCase {
         tap("day-2026-12-18")
         expect("headline", says: "How was Friday?")
         tap("choose")
-        tap("save-day")
+        saveDay()
         expect("saved-phrase", says: "Just a normal day")
-        openEditor()
+        tap("edit", until: { element("cancel-edit").exists })
         chooseTheBestDay()
-        tap("save-day")
+        saveDay()
         expect("saved-phrase", says: "Best day of my life")
     }
 
@@ -81,11 +80,27 @@ final class MyMoodsUITests: XCTestCase {
         return true
     }
 
+    /// Taps once the element stands still, because a month of the calendar slides in.
     private func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
-        let isReady = eventually { target.exists && target.isHittable }
-        XCTAssertTrue(isReady, "\(identifier) is missing or covered", file: file, line: line)
+        var before = CGRect.null
+        let isReady = eventually {
+            guard target.exists, target.isHittable else { return false }
+            defer { before = target.frame }
+            return target.frame == before
+        }
+        XCTAssertTrue(isReady, "\(identifier) is missing, covered or moving", file: file, line: line)
         target.tap()
+    }
+
+    /// Taps again until it has an effect. The app ignores taps while a character flies from one screen to the next.
+    private func tap(_ identifier: String, until isDone: () -> Bool, file: StaticString = #filePath, line: UInt = #line) {
+        let target = element(identifier)
+        let hasEffect = eventually {
+            if target.exists, target.isHittable { target.tap() }
+            return eventually(within: 1, isDone)
+        }
+        XCTAssertTrue(hasEffect, "Tapping \(identifier) has no effect", file: file, line: line)
     }
 
     private func expect(_ identifier: String, says text: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -112,14 +127,14 @@ final class MyMoodsUITests: XCTestCase {
         tap("choose", file: file, line: line)
     }
 
-    /// Taps Edit until the editor opens. The app ignores taps while a character still flies to its saved card.
-    private func openEditor(file: StaticString = #filePath, line: UInt = #line) {
-        let edit = element("edit")
-        let isOpen = eventually {
-            if element("cancel-edit").exists { return true }
-            if edit.exists, edit.isHittable { edit.tap() }
-            return false
-        }
-        XCTAssertTrue(isOpen, "Edit does not open the editor", file: file, line: line)
+    private func typeNote(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        // XCTest needs this focus to type. It does not need a keyboard on the screen.
+        let focused = app.textViews.matching(NSPredicate(format: "identifier == 'note' AND hasKeyboardFocus == 1")).firstMatch
+        tap("note", until: { focused.exists }, file: file, line: line)
+        element("note").typeText(text)
+    }
+
+    private func saveDay(file: StaticString = #filePath, line: UInt = #line) {
+        tap("save-day", until: { element("saved-phrase").exists }, file: file, line: line)
     }
 }
