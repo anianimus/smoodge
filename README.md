@@ -75,6 +75,8 @@ Press Command-U in Xcode, or run this with a simulator you have:
 
     xcodebuild test -project MyMoods.xcodeproj -scheme MyMoods -destination 'platform=iOS Simulator,name=iPhone 17'
 
+`MyMoodsUITests` has one test for each main journey: log today, fill in a missed day, open a day from the calendar and set a reminder. `MyMoodsTests` checks what needs no taps, such as saving, reminders and export. Add `-only-testing:MyMoodsTests` to run only those.
+
 Debug builds accept these launch arguments:
 
 | Argument | Effect |
